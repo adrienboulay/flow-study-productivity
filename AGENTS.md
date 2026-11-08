@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Flow architecture
+- All app data lives in one persisted zustand store (src/lib/store.ts, localStorage, skipHydration + rehydrate in __root) — the app is local-first with no backend.
+- Each bottom-bar module is its own route file; shared UI primitives live in src/components/flow/ui.tsx.
