@@ -14,6 +14,9 @@ import { Route as AgendaRouteImport } from './routes/agenda'
 import { Route as FocusRouteImport } from './routes/focus'
 import { Route as HabitsRouteImport } from './routes/habits'
 import { Route as NotesRouteImport } from './routes/notes'
+import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as SoundsRouteImport } from './routes/sounds'
+import { Route as StudyRouteImport } from './routes/study'
 import { Route as TasksRouteImport } from './routes/tasks'
 import { Route as UniRouteImport } from './routes/uni'
 
@@ -42,6 +45,21 @@ const NotesRoute = NotesRouteImport.update({
   path: '/notes',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SoundsRoute = SoundsRouteImport.update({
+  id: '/sounds',
+  path: '/sounds',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StudyRoute = StudyRouteImport.update({
+  id: '/study',
+  path: '/study',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TasksRoute = TasksRouteImport.update({
   id: '/tasks',
   path: '/tasks',
@@ -59,6 +77,9 @@ export interface FileRoutesByFullPath {
   '/focus': typeof FocusRoute
   '/habits': typeof HabitsRoute
   '/notes': typeof NotesRoute
+  '/settings': typeof SettingsRoute
+  '/sounds': typeof SoundsRoute
+  '/study': typeof StudyRoute
   '/tasks': typeof TasksRoute
   '/uni': typeof UniRoute
 }
@@ -68,6 +89,9 @@ export interface FileRoutesByTo {
   '/focus': typeof FocusRoute
   '/habits': typeof HabitsRoute
   '/notes': typeof NotesRoute
+  '/settings': typeof SettingsRoute
+  '/sounds': typeof SoundsRoute
+  '/study': typeof StudyRoute
   '/tasks': typeof TasksRoute
   '/uni': typeof UniRoute
 }
@@ -78,15 +102,37 @@ export interface FileRoutesById {
   '/focus': typeof FocusRoute
   '/habits': typeof HabitsRoute
   '/notes': typeof NotesRoute
+  '/settings': typeof SettingsRoute
+  '/sounds': typeof SoundsRoute
+  '/study': typeof StudyRoute
   '/tasks': typeof TasksRoute
   '/uni': typeof UniRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/agenda' | '/focus' | '/habits' | '/notes' | '/tasks' | '/uni'
+    | '/'
+    | '/agenda'
+    | '/focus'
+    | '/habits'
+    | '/notes'
+    | '/settings'
+    | '/sounds'
+    | '/study'
+    | '/tasks'
+    | '/uni'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/agenda' | '/focus' | '/habits' | '/notes' | '/tasks' | '/uni'
+  to:
+    | '/'
+    | '/agenda'
+    | '/focus'
+    | '/habits'
+    | '/notes'
+    | '/settings'
+    | '/sounds'
+    | '/study'
+    | '/tasks'
+    | '/uni'
   id:
     | '__root__'
     | '/'
@@ -94,6 +140,9 @@ export interface FileRouteTypes {
     | '/focus'
     | '/habits'
     | '/notes'
+    | '/settings'
+    | '/sounds'
+    | '/study'
     | '/tasks'
     | '/uni'
   fileRoutesById: FileRoutesById
@@ -104,6 +153,9 @@ export interface RootRouteChildren {
   FocusRoute: typeof FocusRoute
   HabitsRoute: typeof HabitsRoute
   NotesRoute: typeof NotesRoute
+  SettingsRoute: typeof SettingsRoute
+  SoundsRoute: typeof SoundsRoute
+  StudyRoute: typeof StudyRoute
   TasksRoute: typeof TasksRoute
   UniRoute: typeof UniRoute
 }
@@ -145,6 +197,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NotesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sounds': {
+      id: '/sounds'
+      path: '/sounds'
+      fullPath: '/sounds'
+      preLoaderRoute: typeof SoundsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/study': {
+      id: '/study'
+      path: '/study'
+      fullPath: '/study'
+      preLoaderRoute: typeof StudyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/tasks': {
       id: '/tasks'
       path: '/tasks'
@@ -168,6 +241,9 @@ const rootRouteChildren: RootRouteChildren = {
   FocusRoute: FocusRoute,
   HabitsRoute: HabitsRoute,
   NotesRoute: NotesRoute,
+  SettingsRoute: SettingsRoute,
+  SoundsRoute: SoundsRoute,
+  StudyRoute: StudyRoute,
   TasksRoute: TasksRoute,
   UniRoute: UniRoute,
 }

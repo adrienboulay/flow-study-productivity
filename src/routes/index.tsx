@@ -1,3 +1,4 @@
+import type React from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { Sun, Moon, CloudSun, Flame, Timer, Zap, Clock, Cake, Train, Quote, Target, Gauge } from "lucide-react";
@@ -49,7 +50,7 @@ function Home() {
   const topTasks = s.tasks.filter((t) => t.status !== "done").slice(0, 3);
   const commute = todayEvents.reduce((a, e) => a + (e.commute ?? 0) * (e.roundTrip ? 2 : 1), 0);
 
-  const widgets: Record<WidgetId, JSX.Element> = {
+  const widgets: Record<WidgetId, React.ReactElement> = {
     overview: (
       <Card key="overview" title="Aperçu du jour" icon={<Target className="size-4" />}>
         <div className="grid grid-cols-3 gap-2 text-center">
