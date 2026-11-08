@@ -4,6 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import { Sun, Moon, CloudSun, Flame, Timer, Zap, Clock, Cake, Train, Quote, Target, Gauge } from "lucide-react";
 import { Page, Card, Pill, Btn, Segmented, Textarea } from "@/components/flow/ui";
 import { useFlow, todayKey, streakOf, freeSlots, fmtH, type WidgetId } from "@/lib/store";
+import { StudyInsights, SubjectBadge } from "@/components/flow/StudyInsights";
+import { cognitiveLoad } from "@/lib/insights";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -95,6 +97,7 @@ function Home() {
 
   return (
     <Page subtitle={new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })} title={mode === "morning" ? "Bonjour" : "Bonsoir"}>
+      <StudyInsights />
       <Segmented value={mode} onChange={setMode} options={[{ v: "morning", l: <span className="flex items-center justify-center gap-1"><Sun className="size-3.5" />Rapport matinal</span> }, { v: "evening", l: <span className="flex items-center justify-center gap-1"><Moon className="size-3.5" />Bilan du soir</span> }]} />
       {mode === "morning" ? (
         <>
@@ -103,6 +106,8 @@ function Home() {
             <Card title="Trajets & alertes" icon={<Train className="size-4" />}>
               <p className="text-2xl font-semibold">{commute} min</p>
               <p className="text-sm text-muted-foreground">de trajet prévu aujourd'hui</p>
+              <div className="mt-3 flex flex-wrap gap-2">{s.ratpLines.map((line) => <a key={line} href={ratpUrl(line)} target="_blank" rel="noopener noreferrer" className="tint-primary rounded-lg px-3 py-2 text-xs font-semibold">{line} ↗</a>)}</div>
+              <p className="mt-2 text-xs text-muted-foreground">{s.ratpLines.length ? "Info trafic : consulter RATP" : "Aucune ligne favorite configurée."}</p>
             </Card>
           </div>
           <Card title="Cours & événements" icon={<Clock className="size-4" />}>
@@ -115,7 +120,7 @@ function Home() {
           </Card>
           {birthdays.length > 0 && <Card title="Anniversaires" icon={<Cake className="size-4" />}>{birthdays.map((b) => <p key={b.id} className="text-sm">🎂 {b.title}</p>)}</Card>}
           <Card title="Priorités" icon={<Target className="size-4" />}>
-            {topTasks.map((t) => <p key={t.id} className="py-1 text-sm">{t.oneThing && "⭐ "}{t.title}</p>)}
+            {topTasks.map((t) => <div key={t.id} className="py-2"><p className="text-sm">{t.oneThing && "⭐ "}{t.title}</p><SubjectBadge subject={t.subject} /></div>)}
           </Card>
           {s.widgets.filter((w) => w.on).map((w) => widgets[w.id])}
           <QuoteCard q={quote} />
@@ -141,8 +146,7 @@ function Evening({ quote }: { quote?: string }) {
   const [load, setLoad] = useState(existing?.load ?? 5);
   const open = s.tasks.filter((t) => t.status !== "done");
   const one = s.tasks.find((t) => t.oneThing);
-  const burnout = Math.min(100, Math.round(load * 6 + open.length * 4 + s.events.filter((e) => e.date === today).length * 5));
-  const tone = burnout > 70 ? "danger" : burnout > 40 ? "warning" : "success";
+  const { score: burnout, tone, urgent, near, automatic } = cognitiveLoad(s.tasks, s.exams, load);
 
   const save = () => {
     const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1);
@@ -182,11 +186,22 @@ function Evening({ quote }: { quote?: string }) {
         </div>
       </Card>
       <Card title="Burnout Meter" icon={<Gauge className="size-4" />} right={<Pill tone={tone}>{burnout}%</Pill>}>
+        <div className={`load-track mb-3 ${tone === "success" ? "text-success" : tone === "warning" ? "text-warning" : "text-danger"}`}><progress aria-label="Charge cognitive" max={100} value={burnout} /></div>
+        <p className="mb-3 text-sm font-semibold">{tone === "success" ? "Charge équilibrée" : tone === "warning" ? "Charge soutenue" : "Besoin de récupération"}</p>
+        <div className="mb-4 flex flex-wrap gap-2"><Pill tone="warning">{urgent} tâches urgentes</Pill><Pill tone="uni">{near} examens sous 7 jours</Pill><Pill>Charge planifiée {automatic}%</Pill></div>
         <p className="mb-2 text-xs text-muted-foreground">Charge mentale ressentie : {load}/10</p>
-        <input type="range" min={0} max={10} value={load} onChange={(e) => setLoad(+e.target.value)} className="w-full accent-primary" />
+        <input aria-label="Charge mentale ressentie" type="range" min={0} max={10} step={0.1} value={load} onChange={(e) => setLoad(+e.target.value)} className={tone === "success" ? "w-full accent-success" : tone === "warning" ? "w-full accent-warning" : "w-full accent-danger"} />
       </Card>
       <Btn className="w-full" onClick={save}>Clôturer la journée · reporter {open.length} tâche(s)</Btn>
       <QuoteCard q={quote} />
     </>
   );
+}
+
+function ratpUrl(line: string) {
+  const rer = line.match(/^RER\s*([A-E])$/i);
+  if (rer) return `https://www.ratp.fr/infos-trafic/rer/${rer[1].toLowerCase()}`;
+  const metro = line.match(/^(?:ligne|métro|metro|m)\s*(\d{1,2})(bis)?$/i);
+  if (metro && Number(metro[1]) >= 1 && Number(metro[1]) <= 14) return `https://www.ratp.fr/infos-trafic/metro/${metro[1]}${metro[2] ?? ""}`;
+  return "https://www.ratp.fr/infos-trafic";
 }
