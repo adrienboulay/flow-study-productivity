@@ -22,7 +22,8 @@ const EXAM = [30, 60, 90, 120];
 
 function Focus() {
   const { m } = Route.useSearch();
-  const tasks = useFlow((s) => s.tasks.filter((t) => t.status !== "done"));
+  const allTasks = useFlow((s) => s.tasks);
+  const tasks = allTasks.filter((t) => t.status !== "done");
   const [mode, setMode] = useState<"pomo" | "exam">("pomo");
   const [countUp, setCountUp] = useState(false);
   const [total, setTotal] = useState((m ?? 25) * 60);
