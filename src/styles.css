@@ -44,6 +44,11 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
+  --color-fiche: var(--fiche);
+  --color-flash: var(--flash);
+  --color-qcm: var(--qcm);
+  --color-cloze: var(--cloze);
+  --color-feynman: var(--feynman);
 }
 
 :root {
@@ -80,12 +85,18 @@
   --chart-3: var(--warning);
   --chart-4: var(--danger);
   --chart-5: var(--uni);
+  --fiche: oklch(0.52 0.15 285);
+  --flash: oklch(0.55 0.12 75);
+  --qcm: oklch(0.5 0.12 160);
+  --cloze: oklch(0.54 0.16 330);
+  --feynman: oklch(0.51 0.12 235);
+  --shadow-surface: 0 8px 30px oklch(0 0 0 / 4%);
 }
 
 .dark {
-  --background: oklch(0.13 0.004 260);
+  --background: oklch(0 0 0);
   --foreground: oklch(0.96 0.003 260);
-  --card: oklch(0.19 0.005 260);
+  --card: oklch(1 0 0 / 4%);
   --card-foreground: oklch(0.96 0.003 260);
   --popover: oklch(0.2 0.005 260);
   --popover-foreground: oklch(0.96 0.003 260);
@@ -108,6 +119,12 @@
   --uni: oklch(0.72 0.12 280);
   --glass: oklch(0.18 0.005 260 / 55%);
   --glass-border: oklch(1 0 0 / 10%);
+  --fiche: oklch(0.79 0.105 285);
+  --flash: oklch(0.84 0.115 80);
+  --qcm: oklch(0.79 0.115 160);
+  --cloze: oklch(0.8 0.105 330);
+  --feynman: oklch(0.8 0.09 235);
+  --shadow-surface: inset 0 1px 0 oklch(1 0 0 / 3%), 0 8px 28px oklch(0 0 0 / 18%);
 }
 
 @layer base {
@@ -119,7 +136,10 @@
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
   }
-  h1, h2, h3 { letter-spacing: -0.02em; }
+  h1, h2, h3 { letter-spacing: 0; }
+  button, select { cursor: pointer; }
+  select { min-width: 0; max-width: 100%; }
+  button:focus-visible, a:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
 }
 
 @utility glass {
@@ -132,6 +152,8 @@
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: var(--radius-2xl);
+  backdrop-filter: blur(24px) saturate(150%);
+  box-shadow: var(--shadow-surface);
 }
 
 @utility no-scrollbar {
@@ -149,6 +171,18 @@
 @utility tint-uni { background: color-mix(in oklab, var(--uni) 18%, transparent); color: var(--uni); }
 @utility tint-primary { background: color-mix(in oklab, var(--primary) 18%, transparent); color: var(--primary); }
 @utility tint-muted { background: var(--muted); color: var(--muted-foreground); }
+@utility tint-fiche { background: color-mix(in oklab, var(--fiche) 16%, transparent); color: var(--fiche); }
+@utility tint-flash { background: color-mix(in oklab, var(--flash) 16%, transparent); color: var(--flash); }
+@utility tint-qcm { background: color-mix(in oklab, var(--qcm) 16%, transparent); color: var(--qcm); }
+@utility tint-cloze { background: color-mix(in oklab, var(--cloze) 16%, transparent); color: var(--cloze); }
+@utility tint-feynman { background: color-mix(in oklab, var(--feynman) 16%, transparent); color: var(--feynman); }
+.study-insights { border-color: color-mix(in oklab, var(--flash) 25%, var(--border)); }
+.load-track { background: var(--muted); border-radius: var(--radius); overflow: hidden; height: 0.65rem; }
+.load-track progress { width: 100%; height: 100%; appearance: none; }
+.load-track progress::-webkit-progress-bar { background: var(--muted); }
+.load-track progress::-webkit-progress-value { background: currentColor; transition: width 200ms ease; }
+.load-track progress::-moz-progress-bar { background: currentColor; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
 .flip-card { perspective: 1000px; }
 .flip-inner { transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); transform-style: preserve-3d; position: relative; }

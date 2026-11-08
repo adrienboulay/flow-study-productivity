@@ -3,6 +3,8 @@ import { useState } from "react";
 import { Plus, CalendarPlus, Trash2 } from "lucide-react";
 import { Page, Card, Btn, Input, Pill, Empty } from "@/components/flow/ui";
 import { useFlow, uid, todayKey, type Exam } from "@/lib/store";
+import { SubjectBadge } from "@/components/flow/StudyInsights";
+import { daysUntil } from "@/lib/insights";
 
 export const Route = createFileRoute("/uni")({
   head: () => ({
@@ -32,7 +34,7 @@ function Uni() {
     s.set((st) => ({ events: [...st.events, ...evs] }));
     alert(`${evs.length} sessions ajoutées à l'agenda`);
   };
-  const days = (d: string) => Math.ceil((new Date(d).getTime() - Date.now()) / 864e5);
+  const days = daysUntil;
 
   return (
     <Page title="Examens" subtitle="Université">
@@ -54,9 +56,9 @@ function Uni() {
           <div className="flex items-start justify-between gap-2">
             <div>
               <p className="font-semibold">{e.title}</p>
-              <div className="mt-1 flex flex-wrap gap-1"><Pill tone="uni">{e.subject}</Pill><Pill tone={PRIO[e.priority].t}>{PRIO[e.priority].l}</Pill><Pill>🎯 {e.target}/20</Pill></div>
+              <div className="mt-1 flex flex-wrap gap-1"><SubjectBadge subject={e.subject} /><Pill tone={PRIO[e.priority].t}>{PRIO[e.priority].l}</Pill><Pill>🎯 {e.target}/20</Pill></div>
             </div>
-            <div className="text-right"><p className="text-2xl font-semibold">J-{Math.max(0, days(e.date))}</p></div>
+            <Pill tone={days(e.date) < 0 ? "muted" : days(e.date) <= 2 ? "danger" : days(e.date) <= 7 ? "warning" : "success"}>{days(e.date) < 0 ? "Passé" : `J-${days(e.date)}`}</Pill>
           </div>
           <div className="mt-3 flex gap-2">
             <Btn variant="soft" className="flex-1" onClick={() => plan(e)}><CalendarPlus className="size-4" />Rétro-planning</Btn>

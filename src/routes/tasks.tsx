@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Plus, Star, Trash2 } from "lucide-react";
 import { Page, Card, Btn, Input, Pill, Empty, type Tone } from "@/components/flow/ui";
 import { useFlow, uid, todayKey, type Task, type TaskStatus } from "@/lib/store";
+import { SubjectBadge } from "@/components/flow/StudyInsights";
 
 export const Route = createFileRoute("/tasks")({
   head: () => ({
@@ -36,7 +37,8 @@ function Tasks() {
   const s = useFlow();
   const [title, setTitle] = useState("");
   const [due, setDue] = useState(todayKey());
-  const add = () => { if (!title.trim()) return; s.set((st) => ({ tasks: [{ id: uid(), title, status: "todo", due, createdAt: Date.now() }, ...st.tasks] })); setTitle(""); };
+  const [subject, setSubject] = useState("");
+  const add = () => { if (!title.trim() || !subject) return; s.set((st) => ({ tasks: [{ id: uid(), title, subject, status: "todo", due, createdAt: Date.now() }, ...st.tasks] })); setTitle(""); };
   const upd = (id: string, p: Partial<Task>) => s.set((st) => ({ tasks: st.tasks.map((t) => (t.id === id ? { ...t, ...p } : t)) }));
   const sorted = [...s.tasks].sort((a, b) => (a.status === "done" ? 1 : 0) - (b.status === "done" ? 1 : 0) || (a.due ?? "z").localeCompare(b.due ?? "z"));
 
@@ -45,9 +47,12 @@ function Tasks() {
       <Card>
         <div className="flex gap-2">
           <Input placeholder="Nouvelle tâche" value={title} onChange={(e) => setTitle(e.target.value)} onKeyDown={(e) => e.key === "Enter" && add()} />
-          <Btn onClick={add} aria-label="Ajouter"><Plus className="size-4" /></Btn>
+          <Btn onClick={add} disabled={!subject || !title.trim()} aria-label="Ajouter"><Plus className="size-4" /></Btn>
         </div>
-        <Input type="date" className="mt-2" value={due} onChange={(e) => setDue(e.target.value)} />
+        <div className="mt-3 grid gap-2 sm:grid-cols-2">
+          <label className="text-xs font-medium text-muted-foreground">Matière <span className="text-danger">*</span><select aria-label="Matière de la tâche" required value={subject} onChange={(e) => setSubject(e.target.value)} className="mt-1 h-11 w-full rounded-xl bg-muted px-3 text-sm text-foreground"><option value="">Choisir une matière</option>{s.subjects.map((x) => <option key={x}>{x}</option>)}</select></label>
+          <label className="text-xs font-medium text-muted-foreground">Échéance<Input aria-label="Échéance" type="date" className="mt-1" value={due} onChange={(e) => setDue(e.target.value)} /></label>
+        </div>
       </Card>
       <div className="space-y-2">
         {sorted.length === 0 && <Empty>Aucune tâche.</Empty>}
@@ -59,10 +64,12 @@ function Tasks() {
               <div className="min-w-0 flex-1">
                 <p className={t.status === "done" ? "truncate text-sm text-muted-foreground line-through" : "truncate text-sm font-medium"}>{t.title}</p>
                 <div className="mt-1 flex flex-wrap gap-1">
+                  <SubjectBadge subject={t.subject} />
                   <button onClick={() => upd(t.id, { status: NEXT[t.status] })}><Pill tone={STATUS[t.status].t}>{STATUS[t.status].l}</Pill></button>
                   {tmp && <Pill tone={tmp.t}>{tmp.l}</Pill>}
                   {t.due && <Pill>{new Date(t.due).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}</Pill>}
                 </div>
+                <select aria-label={`Matière de ${t.title}`} value={t.subject ?? ""} onChange={(e) => upd(t.id, { subject: e.target.value || undefined })} className="mt-2 max-w-full rounded-lg bg-muted px-2 py-1 text-xs text-muted-foreground"><option value="">Rattacher une matière…</option>{s.subjects.map((x) => <option key={x}>{x}</option>)}</select>
               </div>
               <button aria-label="Supprimer" onClick={() => s.set((st) => ({ tasks: st.tasks.filter((x) => x.id !== t.id) }))}><Trash2 className="size-4 text-muted-foreground" /></button>
             </div>
