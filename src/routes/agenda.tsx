@@ -8,6 +8,8 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/agenda")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Agenda — Flow" },
       { name: "description", content: "Calendrier jour, 3 jours et semaine avec trajets campus." },
       { property: "og:title", content: "Agenda — Flow" },

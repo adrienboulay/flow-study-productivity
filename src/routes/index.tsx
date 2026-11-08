@@ -10,6 +10,8 @@ import { cognitiveLoad } from "@/lib/insights";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Accueil — Flow" },
       { name: "description", content: "Rapport matinal, bilan du soir et tableau de bord personnalisable." },
       { property: "og:title", content: "Accueil — Flow" },

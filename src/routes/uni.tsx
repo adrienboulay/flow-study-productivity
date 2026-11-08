@@ -9,6 +9,8 @@ import { daysUntil } from "@/lib/insights";
 export const Route = createFileRoute("/uni")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Examens — Flow" },
       { name: "description", content: "Examens, devoirs, objectifs de note et rétro-planning automatique." },
       { property: "og:title", content: "Examens — Flow" },

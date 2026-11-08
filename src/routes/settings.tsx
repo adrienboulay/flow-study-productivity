@@ -11,6 +11,8 @@ export const Route = createFileRoute("/settings")({
   validateSearch: (s: Record<string, unknown>): { action?: string; text?: string } => ({ action: s['action'] as string | undefined, text: s['text'] as string | undefined }),
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Réglages — Flow" },
       { name: "description", content: "Thème, barre d'onglets, widgets, matières, raccourcis iOS et sauvegarde." },
       { property: "og:title", content: "Réglages — Flow" },

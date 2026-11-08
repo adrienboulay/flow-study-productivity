@@ -9,6 +9,8 @@ export const Route = createFileRoute("/focus")({
   validateSearch: (s: Record<string, unknown>): { m?: number } => ({ m: s['m'] ? Number(s['m']) : undefined }),
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Focus — Flow" },
       { name: "description", content: "Pomodoro et mode examen, interface OLED sans distraction." },
       { property: "og:title", content: "Focus — Flow" },

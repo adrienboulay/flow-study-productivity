@@ -8,6 +8,8 @@ import { SubjectBadge } from "@/components/flow/StudyInsights";
 export const Route = createFileRoute("/tasks")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Tâches — Flow" },
       { name: "description", content: "Gestionnaire de tâches à 4 états avec urgences et retards." },
       { property: "og:title", content: "Tâches — Flow" },

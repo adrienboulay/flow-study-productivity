@@ -8,6 +8,8 @@ import { DictationEditor } from "@/components/flow/DictationEditor";
 export const Route = createFileRoute("/notes")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Notes — Flow" },
       { name: "description", content: "Notes par catégorie, dictée vocale, corbeille 24 h et export." },
       { property: "og:title", content: "Notes — Flow" },

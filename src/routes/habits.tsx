@@ -10,6 +10,8 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/habits")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Habitudes — Flow" },
       { name: "description", content: "Suivi d'habitudes, séries de flammes et commande vocale." },
       { property: "og:title", content: "Habitudes — Flow" },

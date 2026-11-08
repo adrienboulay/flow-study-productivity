@@ -12,6 +12,8 @@ export const Route = createFileRoute("/study")({
   validateSearch: (s: Record<string, unknown>): { lesson?: string } => ({ lesson: typeof s["lesson"] === "string" ? s["lesson"] : undefined }),
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Révisions — Flow" },
       { name: "description", content: "Fiches, flashcards, QCM, texte à trous et méthode Feynman." },
       { property: "og:title", content: "Révisions — Flow" },
