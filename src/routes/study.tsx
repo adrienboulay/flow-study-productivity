@@ -1,13 +1,19 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Siren, Plus, Mic, Share, Shuffle } from "lucide-react";
 import { Page, Card, Btn, Input, Textarea, Pill, Empty, Segmented, dictate, share } from "@/components/flow/ui";
-import { useFlow, uid, matchSubject, similarity, type Card as FCard, type Qcm } from "@/lib/store";
+import { useFlow, uid, similarity, type Card as FCard, type Qcm } from "@/lib/store";
+import { AddStudyContent } from "@/components/flow/AddStudyContent";
+import { StudyInsights, SubjectBadge } from "@/components/flow/StudyInsights";
+import { DictationEditor } from "@/components/flow/DictationEditor";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/study")({
+  validateSearch: (s: Record<string, unknown>): { lesson?: string } => ({ lesson: typeof s["lesson"] === "string" ? s["lesson"] : undefined }),
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Révisions — Flow" },
       { name: "description", content: "Fiches, flashcards, QCM, texte à trous et méthode Feynman." },
       { property: "og:title", content: "Révisions — Flow" },
@@ -26,15 +32,20 @@ const shuffle = <T,>(a: T[]) => [...a].sort(() => Math.random() - 0.5);
 
 function Study() {
   const s = useFlow();
-  const [subject, setSubject] = useState(s.subjects[0] ?? "");
+  const search = Route.useSearch();
+  const requested = s.lessons.find((l) => l.id === search.lesson);
+  const [subject, setSubject] = useState(requested?.subject ?? s.subjects[0] ?? "");
   const lessons = s.lessons.filter((l) => l.subject === subject);
-  const [lessonId, setLessonId] = useState(lessons[0]?.id ?? "");
+  const [lessonId, setLessonId] = useState(requested?.id ?? lessons[0]?.id ?? "");
   const lesson = s.lessons.find((l) => l.id === lessonId);
   const [mode, setMode] = useState<Mode>("fiche");
+  const markReview = () => { if (lessonId) s.set((st) => ({ lessons: st.lessons.map((l) => l.id === lessonId ? { ...l, reviewedAt: Date.now() } : l) })); };
+  useEffect(() => { if (!requested) return; setSubject(requested.subject); setLessonId(requested.id); }, [search.lesson]);
   const count = (id: string) => ({ c: s.cards.filter((x) => x.lessonId === id).length, q: s.qcms.filter((x) => x.lessonId === id).length });
 
   return (
     <Page title="Révisions" subtitle="Study Hub" action={<Btn variant="danger" onClick={() => setMode("panic")}><Siren className="size-4" />J-1</Btn>}>
+      <StudyInsights />
       <div className="grid grid-cols-2 gap-2">
         <select className="h-11 rounded-xl bg-card px-3 text-sm font-medium" value={subject} onChange={(e) => { setSubject(e.target.value); setLessonId(s.lessons.find((l) => l.subject === e.target.value)?.id ?? ""); }}>
           {s.subjects.map((x) => <option key={x}>{x}</option>)}
@@ -44,26 +55,26 @@ function Study() {
           {lessons.map((l) => <option key={l.id} value={l.id}>{l.title}</option>)}
         </select>
       </div>
-      {lesson && <div className="flex flex-wrap gap-1"><Pill tone="primary">📑 Fiche</Pill><Pill tone="warning">⚡ {count(lesson.id).c}</Pill><Pill tone="uni">🎯 {count(lesson.id).q}</Pill><Pill tone="success">✏️ Trous</Pill><Pill>🎙️ Feynman</Pill></div>}
-      <Segmented value={mode} onChange={setMode} options={MODES} />
-      {mode === "panic" ? <Panic /> : mode === "add" ? <AddContent onDone={(sub, id) => { setSubject(sub); setLessonId(id); setMode("fiche"); }} />
+      {lesson && <div className="flex flex-wrap items-center gap-2"><SubjectBadge subject={lesson.subject} /><Btn variant="ghost" className="h-8 px-2 text-xs" onClick={markReview}>Valider la révision</Btn></div>}
+      <div role="tablist" aria-label="Formats de révision" className="flex gap-2 overflow-x-auto py-1 no-scrollbar">{MODES.map((m) => <Btn role="tab" aria-selected={mode === m.v} key={m.v} variant="ghost" className={cn("h-10 shrink-0 text-xs", { fiche: "tint-fiche", flash: "tint-flash", qcm: "tint-qcm", cloze: "tint-cloze", feynman: "tint-feynman", add: "tint-muted", panic: "tint-danger" }[m.v], mode === m.v && "ring-1 ring-current")} onClick={() => setMode(m.v)}>{m.l}</Btn>)}</div>
+      {mode === "panic" ? <Panic /> : mode === "add" ? <AddStudyContent onDone={(sub, id) => { setSubject(sub); setLessonId(id); setMode("fiche"); }} />
         : !lesson ? <Empty>Choisissez une leçon ou ajoutez-en une.</Empty>
-        : mode === "fiche" ? <Card title={lesson.title} right={<button onClick={() => share(lesson.title, lesson.content)} aria-label="Partager"><Share className="size-4" /></button>}><p className="whitespace-pre-wrap text-sm leading-relaxed">{lesson.content}</p></Card>
-        : mode === "flash" ? <Flash cards={s.cards.filter((c) => c.lessonId === lesson.id)} />
-        : mode === "qcm" ? <Quiz qs={s.qcms.filter((q) => q.lessonId === lesson.id)} />
-        : mode === "cloze" ? <Cloze text={lesson.content} />
-        : <Feynman text={lesson.content} />}
+        : mode === "fiche" ? <Card className="border-fiche/20" title={lesson.title} right={<button onClick={() => share(lesson.title, lesson.content)} aria-label="Partager"><Share className="size-4" /></button>}><p className="whitespace-pre-wrap text-sm leading-relaxed">{lesson.content}</p></Card>
+        : mode === "flash" ? <Flash key={lesson.id} cards={s.cards.filter((c) => c.lessonId === lesson.id)} onReview={markReview} />
+        : mode === "qcm" ? <Quiz key={lesson.id} qs={s.qcms.filter((q) => q.lessonId === lesson.id)} onReview={markReview} />
+        : mode === "cloze" ? <Cloze key={lesson.id} text={lesson.cloze ?? lesson.content} />
+        : <Feynman key={lesson.id} text={lesson.feynman ?? lesson.content} />}
     </Page>
   );
 }
 
-function Flash({ cards }: { cards: FCard[] }) {
+function Flash({ cards, onReview }: { cards: FCard[]; onReview?: () => void }) {
   const set = useFlow((s) => s.set);
   const [i, setI] = useState(0);
   const [flip, setFlip] = useState(false);
   if (!cards.length) return <Empty>Aucune flashcard.</Empty>;
   const c = cards[i % cards.length];
-  const rate = (r: number) => { set((s) => ({ cards: s.cards.map((x) => x.id === c.id ? { ...x, lastRating: r, ratedAt: Date.now() } : x) })); setFlip(false); setI(i + 1); };
+  const rate = (r: number) => { onReview?.(); set((s) => ({ cards: s.cards.map((x) => x.id === c.id ? { ...x, lastRating: r, ratedAt: Date.now() } : x) })); setFlip(false); setI(i + 1); };
   return (
     <div className="space-y-4">
       <button onClick={() => setFlip(!flip)} className="flip-card block h-56 w-full">
@@ -78,19 +89,20 @@ function Flash({ cards }: { cards: FCard[] }) {
   );
 }
 
-function Quiz({ qs }: { qs: Qcm[] }) {
+function Quiz({ qs, onReview }: { qs: Qcm[]; onReview?: () => void }) {
   const set = useFlow((s) => s.set);
-  const list = useMemo(() => shuffle(qs).map((q) => ({ ...q, order: shuffle(q.choices.map((_, k) => k)) })), [qs]);
+  const [list] = useState(() => shuffle(qs).map((q) => ({ ...q, order: shuffle(q.choices.map((_, k) => k)) })));
   const [i, setI] = useState(0);
   const [pick, setPick] = useState<number | null>(null);
   if (!list.length) return <Empty>Aucun QCM.</Empty>;
   const q = list[i % list.length];
   const answer = (k: number) => {
     setPick(k);
+    onReview?.();
     set((s) => ({ qcms: s.qcms.map((x) => x.id === q.id ? { ...x, failedAt: k === q.answer ? undefined : Date.now() } : x) }));
   };
   return (
-    <Card title={`Question ${(i % list.length) + 1}/${list.length}`}>
+    <Card className="border-qcm/20" title={`Question ${(i % list.length) + 1}/${list.length}`}>
       <p className="mb-4 font-semibold">{q.q}</p>
       <div className="space-y-2">
         {q.order.map((k) => (
@@ -116,7 +128,7 @@ function Cloze({ text }: { text: string }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [text, pct, seed]);
   return (
-    <Card title="Texte à trous" right={<button onClick={() => { setSeed(seed + 1); setShown(new Set()); }} aria-label="Mélanger"><Shuffle className="size-4" /></button>}>
+    <Card className="border-cloze/20" title="Texte à trous" right={<button onClick={() => { setSeed(seed + 1); setShown(new Set()); }} aria-label="Mélanger"><Shuffle className="size-4" /></button>}>
       <div className="mb-3 flex flex-wrap gap-1">{[15, 30, 50, 75, 100].map((p) => <button key={p} onClick={() => setPct(p)}><Pill tone={pct === p ? "primary" : "muted"}>{p}%</Pill></button>)}
         <button onClick={() => setExpert(!expert)}><Pill tone={expert ? "uni" : "muted"}>Recopie expert</Pill></button></div>
       {expert ? (
@@ -136,10 +148,9 @@ function Feynman({ text }: { text: string }) {
   const score = said ? similarity(said, text) : 0;
   const tone = score > 0.6 ? "success" : score > 0.3 ? "warning" : "danger";
   return (
-    <Card title="Feynman / Blurting">
+    <Card className="border-feynman/20" title="Feynman / Blurting">
       <p className="mb-3 text-sm text-muted-foreground">Expliquez la leçon à voix haute, comme à un enfant.</p>
-      <Btn className="w-full" onClick={() => dictate((t) => setSaid((p) => `${p} ${t}`.trim()))}><Mic className="size-4" />Parler</Btn>
-      <Textarea rows={4} className="mt-3" value={said} onChange={(e) => setSaid(e.target.value)} placeholder="…ou tapez votre explication" />
+      <DictationEditor value={said} onChange={setSaid} placeholder="Votre explication" />
       {said && <div className="mt-3 flex items-center gap-2"><Pill tone={tone}>{Math.round(score * 100)}% des concepts clés</Pill><span className="text-xs text-muted-foreground">{tone === "success" ? "Excellent" : tone === "warning" ? "À compléter" : "À revoir"}</span></div>}
     </Card>
   );
@@ -160,33 +171,3 @@ function Panic() {
   );
 }
 
-function AddContent({ onDone }: { onDone: (subject: string, lessonId: string) => void }) {
-  const s = useFlow();
-  const [sub, setSub] = useState(""); const [title, setTitle] = useState(""); const [content, setContent] = useState("");
-  const [cards, setCards] = useState(""); const [qcm, setQcm] = useState("");
-  const matched = sub ? matchSubject(sub, s.subjects) : undefined;
-  const save = () => {
-    const subject = matched ?? sub.trim(); if (!subject || !title.trim()) return;
-    const id = uid();
-    const fc = cards.split("\n").map((l) => l.split("::")).filter((p) => p.length === 2).map(([f, b]) => ({ id: uid(), lessonId: id, front: f.trim(), back: b.trim() }));
-    const qs = qcm.split("\n").map((l) => l.split("|").map((x) => x.trim())).filter((p) => p.length >= 4).map((p) => {
-      const choices = p.slice(1, -1); const correct = choices.findIndex((c) => c.startsWith("*"));
-      return { id: uid(), lessonId: id, q: p[0], choices: choices.map((c) => c.replace(/^\*/, "")), answer: Math.max(0, correct), explain: p[p.length - 1] };
-    });
-    s.set((st) => ({ subjects: st.subjects.includes(subject) ? st.subjects : [...st.subjects, subject], lessons: [...st.lessons, { id, subject, title, content }], cards: [...st.cards, ...fc], qcms: [...st.qcms, ...qs] }));
-    onDone(subject, id);
-  };
-  return (
-    <Card title="Nouvelle leçon">
-      <div className="space-y-2">
-        <Input placeholder="Matière (ex. « la micro-économie »)" value={sub} onChange={(e) => setSub(e.target.value)} />
-        {sub && <p className="text-xs">{matched ? <Pill tone="success">→ {matched}</Pill> : <Pill tone="warning">Nouvelle matière</Pill>}</p>}
-        <Input placeholder="Titre de la leçon" value={title} onChange={(e) => setTitle(e.target.value)} />
-        <Textarea rows={5} placeholder="Contenu de la fiche (collez votre cours)" value={content} onChange={(e) => setContent(e.target.value)} />
-        <Textarea rows={3} placeholder={"Flashcards — une par ligne :\nQuestion :: Réponse"} value={cards} onChange={(e) => setCards(e.target.value)} />
-        <Textarea rows={3} placeholder={"QCM — une par ligne :\nQuestion | Choix A | *Bonne réponse | Choix C | Explication"} value={qcm} onChange={(e) => setQcm(e.target.value)} />
-        <Btn className="w-full" onClick={save}><Plus className="size-4" />Enregistrer</Btn>
-      </div>
-    </Card>
-  );
-}

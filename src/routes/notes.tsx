@@ -3,10 +3,13 @@ import { useState } from "react";
 import { Plus, Mic, Trash2, Share, Download, RotateCcw } from "lucide-react";
 import { Page, Btn, Input, Textarea, Segmented, Pill, Empty, dictate, download, share } from "@/components/flow/ui";
 import { useFlow, uid, type Note, type NoteCat } from "@/lib/store";
+import { DictationEditor } from "@/components/flow/DictationEditor";
 
 export const Route = createFileRoute("/notes")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Notes — Flow" },
       { name: "description", content: "Notes par catégorie, dictée vocale, corbeille 24 h et export." },
       { property: "og:title", content: "Notes — Flow" },
@@ -34,9 +37,8 @@ function Notes() {
     <Page title={edit.title || "Nouvelle note"} action={<Btn onClick={() => { save(edit); setEdit(null); }}>OK</Btn>}>
       <Input placeholder="Titre" value={edit.title} onChange={(e) => setEdit({ ...edit, title: e.target.value })} />
       <Segmented value={edit.cat} onChange={(c) => setEdit({ ...edit, cat: c })} options={CATS.map((c) => ({ v: c, l: c }))} />
-      <Textarea rows={14} value={edit.body} onChange={(e) => setEdit({ ...edit, body: e.target.value })} placeholder="Écrire…" className="bg-card" />
-      <div className="flex gap-2">
-        <Btn variant="soft" onClick={() => dictate((t) => setEdit((e) => e && { ...e, body: `${e.body} ${t}`.trim() }))}><Mic className="size-4" />Dicter</Btn>
+      <DictationEditor rows={14} value={edit.body} onChange={(body) => setEdit((e) => e ? { ...e, body } : e)} placeholder="Écrire…" />
+      <div className="flex flex-wrap gap-2">
         <Btn variant="soft" onClick={() => share(edit.title, md(edit))}><Share className="size-4" />Partager</Btn>
         <Btn variant="soft" onClick={() => download(`${edit.title || "note"}.md`, md(edit), "text/markdown")}><Download className="size-4" />.md</Btn>
       </div>

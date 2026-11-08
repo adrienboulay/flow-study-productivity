@@ -7,7 +7,7 @@ export function Page({ title, subtitle, action, children }: { title: string; sub
       <header className="mb-6 flex items-end justify-between gap-4">
         <div>
           {subtitle && <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">{subtitle}</p>}
-          <h1 className="text-3xl font-bold tracking-tight">{title}</h1>
+           <h1 className="break-words text-3xl font-bold">{title}</h1>
         </div>
         {action}
       </header>
@@ -30,10 +30,10 @@ export function Card({ title, icon, children, className, right }: { title?: stri
   );
 }
 
-const tones = { success: "tint-success", warning: "tint-warning", danger: "tint-danger", uni: "tint-uni", primary: "tint-primary", muted: "tint-muted" } as const;
+const tones = { success: "tint-success", warning: "tint-warning", danger: "tint-danger", uni: "tint-uni", primary: "tint-primary", muted: "tint-muted", fiche: "tint-fiche", flash: "tint-flash", qcm: "tint-qcm", cloze: "tint-cloze", feynman: "tint-feynman" } as const;
 export type Tone = keyof typeof tones;
 export function Pill({ tone = "muted", children, className }: { tone?: Tone; children: ReactNode; className?: string }) {
-  return <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold", tones[tone], className)}>{children}</span>;
+  return <span className={cn("inline-flex max-w-full items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold", tones[tone], className)}>{children}</span>;
 }
 
 export function Btn({ variant = "solid", className, ...p }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "solid" | "soft" | "ghost" | "danger" }) {

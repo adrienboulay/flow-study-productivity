@@ -32,3 +32,6 @@ use the editor.
 ## Flow architecture
 - All app data lives in one persisted zustand store (src/lib/store.ts, localStorage, skipHydration + rehydrate in __root) — the app is local-first with no backend.
 - Each bottom-bar module is its own route file; shared UI primitives live in src/components/flow/ui.tsx.
+- Keep the HTML5 ambient player mounted in the shared root so playback survives module navigation; Web Audio and MediaSession are optional client-only enhancements.
+- Keep calendar-day insights in the browser-safe insights module and optional lesson format/review fields in the existing persisted store to preserve older local data.
+- Shared dictation owns recognition lifecycle and replacement-style interim transcripts to avoid duplicated streaming text and permit immediate keyboard interruption.

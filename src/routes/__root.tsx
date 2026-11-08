@@ -13,6 +13,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { useFlow } from "@/lib/store";
+import { AmbientPlayer } from "@/components/flow/AmbientPlayer";
 import { TabBar } from "@/components/flow/TabBar";
 
 function NotFoundComponent() {
@@ -106,7 +107,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <div className="min-h-screen">
-        {ready ? <Outlet /> : <div className="min-h-screen" />}
+        {ready ? <><Outlet /><AmbientPlayer /></> : <div className="min-h-screen" />}
       </div>
       <TabBar />
     </QueryClientProvider>
