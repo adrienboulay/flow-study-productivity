@@ -5,7 +5,7 @@ import { useFlow } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/focus")({
-  validateSearch: (s: Record<string, unknown>): { m?: number } => ({ m: s.m ? Number(s.m) : undefined }),
+  validateSearch: (s: Record<string, unknown>): { m?: number } => ({ m: s['m'] ? Number(s['m']) : undefined }),
   head: () => ({
     meta: [
       { title: "Focus — Flow" },

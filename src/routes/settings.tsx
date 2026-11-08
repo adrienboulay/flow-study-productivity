@@ -7,7 +7,7 @@ import { useFlow, uid, todayKey } from "@/lib/store";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 
 export const Route = createFileRoute("/settings")({
-  validateSearch: (s: Record<string, unknown>): { action?: string; text?: string } => ({ action: s.action as string | undefined, text: s.text as string | undefined }),
+  validateSearch: (s: Record<string, unknown>): { action?: string; text?: string } => ({ action: s['action'] as string | undefined, text: s['text'] as string | undefined }),
   head: () => ({
     meta: [
       { title: "Réglages — Flow" },
