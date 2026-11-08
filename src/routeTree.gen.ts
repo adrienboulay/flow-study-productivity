@@ -12,6 +12,10 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AgendaRouteImport } from './routes/agenda'
 import { Route as FocusRouteImport } from './routes/focus'
+import { Route as HabitsRouteImport } from './routes/habits'
+import { Route as NotesRouteImport } from './routes/notes'
+import { Route as TasksRouteImport } from './routes/tasks'
+import { Route as UniRouteImport } from './routes/uni'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -28,35 +32,80 @@ const FocusRoute = FocusRouteImport.update({
   path: '/focus',
   getParentRoute: () => rootRouteImport,
 } as any)
+const HabitsRoute = HabitsRouteImport.update({
+  id: '/habits',
+  path: '/habits',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NotesRoute = NotesRouteImport.update({
+  id: '/notes',
+  path: '/notes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TasksRoute = TasksRouteImport.update({
+  id: '/tasks',
+  path: '/tasks',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UniRoute = UniRouteImport.update({
+  id: '/uni',
+  path: '/uni',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/agenda': typeof AgendaRoute
   '/focus': typeof FocusRoute
+  '/habits': typeof HabitsRoute
+  '/notes': typeof NotesRoute
+  '/tasks': typeof TasksRoute
+  '/uni': typeof UniRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/agenda': typeof AgendaRoute
   '/focus': typeof FocusRoute
+  '/habits': typeof HabitsRoute
+  '/notes': typeof NotesRoute
+  '/tasks': typeof TasksRoute
+  '/uni': typeof UniRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/agenda': typeof AgendaRoute
   '/focus': typeof FocusRoute
+  '/habits': typeof HabitsRoute
+  '/notes': typeof NotesRoute
+  '/tasks': typeof TasksRoute
+  '/uni': typeof UniRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/agenda' | '/focus'
+  fullPaths:
+    '/' | '/agenda' | '/focus' | '/habits' | '/notes' | '/tasks' | '/uni'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/agenda' | '/focus'
-  id: '__root__' | '/' | '/agenda' | '/focus'
+  to: '/' | '/agenda' | '/focus' | '/habits' | '/notes' | '/tasks' | '/uni'
+  id:
+    | '__root__'
+    | '/'
+    | '/agenda'
+    | '/focus'
+    | '/habits'
+    | '/notes'
+    | '/tasks'
+    | '/uni'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AgendaRoute: typeof AgendaRoute
   FocusRoute: typeof FocusRoute
+  HabitsRoute: typeof HabitsRoute
+  NotesRoute: typeof NotesRoute
+  TasksRoute: typeof TasksRoute
+  UniRoute: typeof UniRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -82,6 +131,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FocusRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/habits': {
+      id: '/habits'
+      path: '/habits'
+      fullPath: '/habits'
+      preLoaderRoute: typeof HabitsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/notes': {
+      id: '/notes'
+      path: '/notes'
+      fullPath: '/notes'
+      preLoaderRoute: typeof NotesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tasks': {
+      id: '/tasks'
+      path: '/tasks'
+      fullPath: '/tasks'
+      preLoaderRoute: typeof TasksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/uni': {
+      id: '/uni'
+      path: '/uni'
+      fullPath: '/uni'
+      preLoaderRoute: typeof UniRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -89,6 +166,10 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AgendaRoute: AgendaRoute,
   FocusRoute: FocusRoute,
+  HabitsRoute: HabitsRoute,
+  NotesRoute: NotesRoute,
+  TasksRoute: TasksRoute,
+  UniRoute: UniRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
