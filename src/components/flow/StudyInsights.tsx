@@ -17,7 +17,7 @@ export function StudyInsights() {
   return (
     <section className="study-insights border-y py-4">
       <h2 className="mb-4 flex items-center gap-2 text-sm font-semibold"><Clock3 className="size-4 text-flash" />Activité récente & urgences partiels</h2>
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="grid grid-cols-2 gap-4">
         <div className="min-w-0">
           <h3 className="mb-2 text-[11px] font-medium uppercase text-muted-foreground">Dernières révisions</h3>
           {recent.length ? recent.map((l) => <Link key={l.id} to="/study" search={{ lesson: l.id }} className="flex items-center gap-2 py-2"><BookOpen className="size-4 shrink-0 text-fiche" /><div className="min-w-0"><p className="break-words text-sm font-medium">{l.title}</p><SubjectBadge subject={l.subject} /></div></Link>) : <p className="py-2 text-xs text-muted-foreground">Aucune révision enregistrée.</p>}
