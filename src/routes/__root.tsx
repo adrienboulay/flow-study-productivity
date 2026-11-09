@@ -15,6 +15,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { useFlow } from "@/lib/store";
 import { AmbientPlayer } from "@/components/flow/AmbientPlayer";
 import { TabBar } from "@/components/flow/TabBar";
+import { FocusClock } from "@/components/flow/FocusClock";
 
 function NotFoundComponent() {
   return (
@@ -107,7 +108,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <div className="min-h-screen">
-        {ready ? <><Outlet /><AmbientPlayer /></> : <div className="min-h-screen" />}
+        {ready ? <><Outlet /><AmbientPlayer /><FocusClock /></> : <div className="min-h-screen" />}
       </div>
       <TabBar />
     </QueryClientProvider>
