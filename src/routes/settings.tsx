@@ -65,6 +65,21 @@ function Settings() {
           <Btn variant={s.theme === "light" ? "solid" : "soft"} onClick={() => s.set({ theme: "light" })}><Sun className="size-4" />Clair</Btn>
         </div>
       </Card>
+      <Card title="Focus & minuteur">
+        {([
+          ["autoBreak", "Lancer la pause automatiquement après le travail"],
+          ["autoWork", "Enchaîner automatiquement une session après la pause"],
+          ["alarmWork", "Alarme sonore à la fin du travail"],
+          ["alarmBreak", "Alarme sonore au début de la pause"],
+          ["alarmExam", "Alarme sonore à la fin d'un examen"],
+        ] as const).map(([k, label]) => (
+          <label key={k} className="flex items-center justify-between gap-3 border-b py-2.5 text-sm last:border-0">
+            {label}
+            <input type="checkbox" className="size-4 accent-primary" checked={s.focus?.[k] ?? true} onChange={(e) => s.set((st) => ({ focus: { ...st.focus, [k]: e.target.checked } }))} />
+          </label>
+        ))}
+        <p className="mt-2 text-xs text-muted-foreground">Le minuteur reste précis même si vous changez d'onglet ou d'application.</p>
+      </Card>
       <Card title="Barre d'onglets">
         {s.tabOrder.map((id, i) => { const { Icon, label } = TAB_META[id]; return <Row key={id} i={i} n={s.tabOrder.length} move={moveTab}><span className="flex items-center gap-2"><Icon className="size-4" />{label}</span></Row>; })}
       </Card>

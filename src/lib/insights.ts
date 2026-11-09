@@ -4,6 +4,15 @@ import type { Exam, Lesson, Task } from "./store";
 export function daysUntil(date: string, now = new Date()) {
   return differenceInCalendarDays(new Date(`${date}T12:00:00`), now);
 }
+export function relativeDay(date: string, now = new Date()) {
+  const d = daysUntil(date, now);
+  if (d === -2) return "avant-hier";
+  if (d === -1) return "hier";
+  if (d === 0) return "aujourd'hui";
+  if (d === 1) return "demain";
+  if (d === 2) return "après-demain";
+  return new Date(`${date}T12:00:00`).toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
+}
 export function nearestExams(exams: Exam[], now = new Date()) {
   return exams.filter((e) => daysUntil(e.date, now) >= 0).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 3);
 }

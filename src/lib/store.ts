@@ -6,12 +6,12 @@ export const todayKey = (d = new Date()) => d.toISOString().slice(0, 10);
 
 export type TaskStatus = "todo" | "progress" | "advanced" | "done";
 export interface Task { id: string; title: string; subject?: string; status: TaskStatus; due?: string; start?: string; oneThing?: boolean; createdAt: number }
-export interface Habit { id: string; name: string; log: string[] }
+export interface Habit { id: string; name: string; log: string[]; days?: number[] }
 export type NoteCat = "Maison" | "Vie Perso" | "Université";
 export interface Note { id: string; title: string; body: string; cat: NoteCat; updatedAt: number; deletedAt?: number }
 export interface CalEvent { id: string; title: string; date: string; start: number; end: number; kind: "course" | "campus" | "event" | "birthday"; commute?: number; roundTrip?: boolean }
 export interface Exam { id: string; title: string; subject: string; date: string; target: number; priority: "low" | "mid" | "high" }
-export interface Lesson { id: string; subject: string; title: string; content: string; cloze?: string; feynman?: string; reviewedAt?: number }
+export interface Lesson { id: string; subject: string; title: string; content: string; cloze?: string; feynman?: string; reviewedAt?: number; qcmScore?: number; qcmTotal?: number; clozePct?: number }
 export interface Card { id: string; lessonId: string; front: string; back: string; lastRating?: number; ratedAt?: number }
 export interface Qcm { id: string; lessonId: string; q: string; choices: string[]; answer: number; explain: string; failedAt?: number }
 export interface Journal { date: string; gratitude: string; stress: string; load: number }
@@ -39,6 +39,7 @@ interface State {
   ratpLines: string[];
   focusLink: { kind: "task" | "event"; id: string } | null;
   audio: { track: number; volume: number };
+  focus: { autoBreak: boolean; autoWork: boolean; alarmWork: boolean; alarmBreak: boolean; alarmExam: boolean };
   set: (p: Partial<State> | ((s: State) => Partial<State>)) => void;
 }
 
@@ -74,6 +75,7 @@ export const useFlow = create<State>()(
       ratpLines: [],
       focusLink: null,
       audio: { track: 0, volume: 0.6 },
+      focus: { autoBreak: false, autoWork: false, alarmWork: true, alarmBreak: true, alarmExam: true },
       set: (p) => set(p as never),
     }),
     { name: "flow-v1", skipHydration: true },

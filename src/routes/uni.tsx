@@ -4,7 +4,7 @@ import { Plus, CalendarPlus, Trash2 } from "lucide-react";
 import { Page, Card, Btn, Input, Pill, Empty } from "@/components/flow/ui";
 import { useFlow, uid, todayKey, type Exam } from "@/lib/store";
 import { SubjectBadge } from "@/components/flow/StudyInsights";
-import { daysUntil } from "@/lib/insights";
+import { daysUntil, relativeDay } from "@/lib/insights";
 
 export const Route = createFileRoute("/uni")({
   head: () => ({
@@ -58,6 +58,7 @@ function Uni() {
           <div className="flex items-start justify-between gap-2">
             <div>
               <p className="font-semibold">{e.title}</p>
+              <p className="mt-0.5 text-xs text-muted-foreground">{relativeDay(e.date)} · {new Date(`${e.date}T12:00:00`).toLocaleDateString("fr-FR", { day: "numeric", month: "long" })}</p>
               <div className="mt-1 flex flex-wrap gap-1"><SubjectBadge subject={e.subject} /><Pill tone={PRIO[e.priority].t}>{PRIO[e.priority].l}</Pill><Pill>🎯 {e.target}/20</Pill></div>
             </div>
             <Pill tone={days(e.date) < 0 ? "muted" : days(e.date) <= 2 ? "danger" : days(e.date) <= 7 ? "warning" : "success"}>{days(e.date) < 0 ? "Passé" : `J-${days(e.date)}`}</Pill>
