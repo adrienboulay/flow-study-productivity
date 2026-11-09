@@ -9,11 +9,12 @@
 - [ ] Automatic live RATP alerts: blocked by authenticated transport API requirement; no shared secret may be exposed in this local-first app.
 
 # Refonte majeure (brief Adrien)
-- [ ] DA pro/futuriste : rayons réduits (md/lg max), fin du liquid glass, fonds sombres profonds type Linear/Vercel.
-- [ ] Focus : bouton pause visible, roue de sélection heures/minutes, enchaînement auto pause/travail (réglages), alarmes sonores configurables, fond vert en pause / rouge en fin de session, compatibilité sons d'ambiance.
-- [ ] Dates : correction débordement sélecteur de date, libellés avant-hier/hier/aujourd'hui/demain/après-demain.
-- [ ] Révisions : dashboard (dernières leçons, en cours, liées aux examens), onglets par méthode avec boutons matières (nb leçons, réussite, dernière utilisation), aperçu leçons dépliable, indicateurs (score QCM, barre segmentée flashcards, % trous), clic → interface complète.
-- [ ] Dictée : fluidité, pertes de mots, latence.
-- [ ] Examens : supprimer les blocs de notes (aucun bloc de notes présent dans la section — à confirmer).
-- [ ] Habitudes : jours de la semaine configurables par habitude.
-- [ ] Agenda : bouton "+" en haut à droite, croix de suppression sur événements, anniversaires en petit en haut du jour avec détails cliquables.
+- [x] DA pro/futuriste : rayons réduits (md/lg max), fin du liquid glass, fonds sombres profonds type Linear/Vercel.
+- [x] Focus : bouton pause visible, roue de sélection heures/minutes, enchaînement auto pause/travail (réglages), alarmes sonores configurables, fond vert en pause / rouge en fin de session, compatibilité sons d'ambiance.
+- [x] Dates : correction débordement sélecteur de date, libellés avant-hier/hier/aujourd'hui/demain/après-demain.
+- [x] Révisions : dashboard (dernières leçons, en cours, liées aux examens), onglets par méthode avec boutons matières (nb leçons, réussite, dernière utilisation), aperçu leçons dépliable, indicateurs (score QCM, barre segmentée flashcards, % trous), clic → interface complète.
+- [x] Dictée : redémarrage auto après silence, segments finaux accumulés, interim remplacé (plus de pertes ni doublons).
+- [x] Examens : aucun bloc de notes présent dans la section (rien à supprimer) ; date relative ajoutée.
+- [x] Habitudes : jours de la semaine configurables par habitude.
+- [x] Agenda : bouton "+" en haut à droite, croix de suppression sur événements, anniversaires en petit en haut du jour avec détails cliquables.
+- [ ] Vérification visuelle mobile des nouveaux parcours (focus, révisions, agenda, habitudes).
