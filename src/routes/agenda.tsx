@@ -134,7 +134,7 @@ function DayCol({ date }: { date: string }) {
     let proposed = { ...ev };
     const move = (m: PointerEvent) => {
       const dh = Math.round(((m.clientY - y0) / PX) * 4) / 4;
-      const day = document.elementFromPoint(m.clientX, m.clientY)?.closest<HTMLElement>("[data-calendar-date]")?.dataset.calendarDate;
+      const day = document.elementFromPoint(m.clientX, m.clientY)?.closest<HTMLElement>("[data-calendar-date]")?.dataset['calendarDate'];
       const start = Math.max(H0, Math.min(H1 - (e0 - s0), s0 + dh));
       proposed = resize ? { ...ev, end: Math.min(H1, Math.max(s0 + 0.25, e0 + dh)) } : { ...ev, date: day ?? proposed.date, start, end: start + (e0 - s0) };
       s.set((st) => ({ events: st.events.map((x) => x.id === ev.id ? proposed : x) }));

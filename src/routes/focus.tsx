@@ -74,7 +74,7 @@ function Focus() {
   const [now, setNow] = useState(Date.now());
   const left = timerSeconds(timerState, now);
   useEffect(() => {
-    if (m && Number.isFinite(m) && m > 0 && useFlow.getState().timer.endAt === null && useFlow.getState().timer.startAt === null) {
+    if (m && Number.isFinite(m) && m > 0 && useFlow.getState().timer.endAt === null && useFlow.getState().timer.startAt === null && useFlow.getState().timer.left === useFlow.getState().timer.total && !useFlow.getState().timer.finished) {
       set({ timer: initialTimer(Math.min(299, m)) });
     }
   }, [m, set]);
@@ -83,7 +83,7 @@ function Focus() {
   const idle = useRef(0);
 
   useEffect(() => {
-    const tick = () => { setNow(Date.now()); idle.current++; setStealth(idle.current > 8); };
+    const tick = () => { setNow(Date.now()); idle.current++; setStealth(idle.current > 32); };
     const interval = setInterval(tick, 250);
     document.addEventListener("visibilitychange", tick);
     return () => { clearInterval(interval); document.removeEventListener("visibilitychange", tick); };
