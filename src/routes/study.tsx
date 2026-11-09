@@ -132,7 +132,7 @@ function SubjectBrowser({ mode, onPick }: { mode: Mode; onPick: (id: string) => 
             <button className="flex w-full items-center gap-3 p-4 text-left" onClick={() => setOpen(expanded ? null : name)} aria-expanded={expanded}>
               <SubjectBadge subject={name} />
               <span className="min-w-0 flex-1 text-xs text-muted-foreground">
-                {ls.length} leçon{ls.length > 1 ? "s"}{avg != null && ` · réussite ${avg}%`}{last > 0 && ` · ${relativeDay(todayKey(new Date(last)))}`}
+                {ls.length} leçon{ls.length > 1 ? "s" : ""}{avg != null && ` · réussite ${avg}%`}{last > 0 && ` · ${relativeDay(todayKey(new Date(last)))}`}
               </span>
               <ChevronDown className={cn("size-4 shrink-0 text-muted-foreground transition-transform", expanded && "rotate-180")} />
             </button>
