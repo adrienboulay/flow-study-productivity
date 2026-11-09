@@ -20,8 +20,8 @@
 - [x] Vérification visuelle mobile des nouveaux parcours (focus, révisions, agenda, habitudes).
 
 # Nouveau brief : import et persistance
-- [ ] Déplacement des événements entre jours, y compris au toucher.
-- [ ] Import flashcards/QCM multiformat avec aperçu et validation groupée.
-- [ ] Minuteur global persistant avec rattrapage des cycles et pause exacte.
-- [ ] Mini-lecteur permanent et suppression des derniers effets verre.
-- [ ] Tests de règles et parcours navigateur desktop/mobile.
+- [x] Déplacement des événements entre jours, souris et geste tactile vérifiés.
+- [x] Import flashcards/QCM multiformat avec aperçu et validation groupée.
+- [x] Minuteur global persistant avec rattrapage des cycles et pause exacte.
+- [x] Mini-lecteur permanent et suppression des derniers effets verre.
+- [x] 25 tests et parcours navigateur desktop/mobile validés ; audio sous verrouillage sur téléphone physique non vérifiable ici.
