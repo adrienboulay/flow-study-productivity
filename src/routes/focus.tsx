@@ -143,7 +143,7 @@ function Focus() {
     if (running) { setEndAt(null); setStartAt(null); return; }
     if (countUp) setStartAt(Date.now() - left * 1000); else setEndAt(Date.now() + left * 1000);
   };
-  const pick = (min: number) => { setTotal(min * 60); setLeft(countUp ? 0 : min * 60); setEndAt(null); setStartAt(null); setPhase("work"); setFinished(false); };
+  const pick = (min: number) => { const v = Math.max(1, min); setTotal(v * 60); setLeft(countUp ? 0 : v * 60); setEndAt(null); setStartAt(null); setPhase("work"); setFinished(false); };
   const mm = String(Math.floor(left / 60)).padStart(2, "0");
   const ss = String(left % 60).padStart(2, "0");
   const hh = Math.floor(left / 3600);
