@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Pause, Play, SkipBack, SkipForward, Volume2, Headphones } from "lucide-react";
-import { useLocation } from "@tanstack/react-router";
+import { Link, useLocation } from "@tanstack/react-router";
 import { useFlow } from "@/lib/store";
 import { renderWav, TRACKS } from "@/lib/ambient-audio";
 import { Page, Btn } from "./ui";
@@ -83,5 +83,13 @@ export function AmbientPlayer() {
       </section>
       <section><h2 className="mb-3 flex items-center gap-2 text-sm font-semibold"><Headphones className="size-4 text-feynman" />Ambiances</h2><div className="grid grid-cols-2 gap-2">{TRACKS.map((t, i) => <Btn key={t.id} variant="ghost" className={cn("h-auto justify-start py-4", i === settings.track ? "tint-feynman ring-1 ring-feynman/30" : "bg-muted")} onClick={() => { set((s) => ({ audio: { ...s.audio, track: i } })); void play(i); }}>{t.emoji}<span>{t.name}</span></Btn>)}</div></section>
     </Page>}
+    {!visible && playing && <aside aria-label="Mini-lecteur d’ambiance" className="fixed inset-x-0 bottom-[calc(76px+env(safe-area-inset-bottom))] z-50 border-y bg-popover px-4 py-2">
+      <div className="mx-auto flex max-w-2xl items-center gap-3">
+        <Link to="/sounds" className="flex min-w-0 flex-1 items-center gap-2 text-sm"><Headphones className="size-4 shrink-0 text-feynman" /><span className="truncate">{track.name}</span></Link>
+        <input aria-label="Volume du mini-lecteur" type="range" min={0} max={1} step={0.01} value={settings.volume} onChange={(e) => set((s) => ({ audio: { ...s.audio, volume: Number(e.target.value) } }))} className="w-20 accent-feynman sm:w-32" />
+        <Btn variant="ghost" aria-label="Ambiance suivante" title="Ambiance suivante" className="size-9 p-0" onClick={() => go(1)}><SkipForward className="size-4" /></Btn>
+        <Btn variant="soft" aria-label="Mettre l’ambiance en pause" title="Pause" className="size-9 p-0" onClick={pause}><Pause className="size-4" /></Btn>
+      </div>
+    </aside>}
   </>;
 }
