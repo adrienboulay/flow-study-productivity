@@ -17,4 +17,4 @@
 - [x] Examens : aucun bloc de notes présent dans la section (rien à supprimer) ; date relative ajoutée.
 - [x] Habitudes : jours de la semaine configurables par habitude.
 - [x] Agenda : bouton "+" en haut à droite, croix de suppression sur événements, anniversaires en petit en haut du jour avec détails cliquables.
-- [ ] Vérification visuelle mobile des nouveaux parcours (focus, révisions, agenda, habitudes).
+- [x] Vérification visuelle mobile des nouveaux parcours (focus, révisions, agenda, habitudes).
