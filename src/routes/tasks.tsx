@@ -4,6 +4,7 @@ import { Plus, Star, Trash2 } from "lucide-react";
 import { Page, Card, Btn, Input, Pill, Empty, type Tone } from "@/components/flow/ui";
 import { useFlow, uid, todayKey, type Task, type TaskStatus } from "@/lib/store";
 import { SubjectBadge } from "@/components/flow/StudyInsights";
+import { relativeDay } from "@/lib/insights";
 
 export const Route = createFileRoute("/tasks")({
   head: () => ({
@@ -69,7 +70,7 @@ function Tasks() {
                   <SubjectBadge subject={t.subject} />
                   <button onClick={() => upd(t.id, { status: NEXT[t.status] })}><Pill tone={STATUS[t.status].t}>{STATUS[t.status].l}</Pill></button>
                   {tmp && <Pill tone={tmp.t}>{tmp.l}</Pill>}
-                  {t.due && <Pill>{new Date(t.due).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}</Pill>}
+                  {t.due && <Pill>{relativeDay(t.due)}</Pill>}
                 </div>
                 <select aria-label={`Matière de ${t.title}`} value={t.subject ?? ""} onChange={(e) => upd(t.id, { subject: e.target.value || undefined })} className="mt-2 max-w-full rounded-lg bg-muted px-2 py-1 text-xs text-muted-foreground"><option value="">Rattacher une matière…</option>{s.subjects.map((x) => <option key={x}>{x}</option>)}</select>
               </div>

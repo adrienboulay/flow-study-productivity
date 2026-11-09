@@ -1,8 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useRef, useState } from "react";
-import { Plus, Link2 } from "lucide-react";
+import { Plus, Link2, X, Cake } from "lucide-react";
 import { Page, Card, Btn, Input, Segmented, Pill } from "@/components/flow/ui";
 import { useFlow, uid, todayKey, fmtH, type CalEvent } from "@/lib/store";
+import { relativeDay } from "@/lib/insights";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/agenda")({
@@ -26,11 +27,13 @@ const CAMPUS = ["BU Dauphine", "Crous Dauphine", "Sport Dauphine"];
 function Agenda() {
   const s = useFlow();
   const [view, setView] = useState<"1" | "3" | "7">("3");
+  const [adding, setAdding] = useState(false);
   const [title, setTitle] = useState("");
   const [kind, setKind] = useState<CalEvent["kind"]>("event");
   const [commute, setCommute] = useState(0);
   const [rt, setRt] = useState(true);
   const [ical, setIcal] = useState("");
+  const [bday, setBday] = useState<CalEvent | null>(null);
   const days = Array.from({ length: +view }, (_, i) => { const d = new Date(); d.setDate(d.getDate() + i); return todayKey(d); });
 
   const add = (t = title, k = kind) => {
@@ -38,6 +41,7 @@ function Agenda() {
     const h = Math.max(H0, new Date().getHours() + 1);
     s.set((st) => ({ events: [...st.events, { id: uid(), title: t, date: days[0], start: h, end: h + 1, kind: k, commute: commute || undefined, roundTrip: rt }] }));
     setTitle("");
+    setAdding(false);
   };
   const importIcal = async () => {
     try {
@@ -56,12 +60,44 @@ function Agenda() {
   };
 
   return (
-    <Page title="Agenda" subtitle="Calendrier">
+    <Page title="Agenda" subtitle="Calendrier" action={<Btn onClick={() => setAdding(!adding)} aria-label="Nouvel événement"><Plus className="size-4" /></Btn>}>
+      {adding && (
+        <Card title="Nouvel événement">
+          <div className="space-y-2">
+            <Input placeholder="Titre de l'événement" value={title} onChange={(e) => setTitle(e.target.value)} onKeyDown={(e) => e.key === "Enter" && add()} autoFocus />
+            <div className="flex flex-wrap gap-2">
+              {(["event", "course", "birthday"] as const).map((k) => <button key={k} onClick={() => setKind(k)}><Pill tone={kind === k ? "primary" : "muted"}>{{ event: "Événement", course: "Cours", birthday: "Anniversaire" }[k]}</Pill></button>)}
+            </div>
+            <div className="flex items-center gap-2 text-sm">
+              <span className="text-muted-foreground">Trajet</span>
+              <Input type="number" className="w-20" value={commute} onChange={(e) => setCommute(+e.target.value)} />min
+              <label className="ml-auto flex items-center gap-2"><input type="checkbox" checked={rt} onChange={(e) => setRt(e.target.checked)} className="accent-primary" />Aller-retour</label>
+            </div>
+            <Btn className="w-full" onClick={() => add()}><Plus className="size-4" />Ajouter</Btn>
+            <div className="flex flex-wrap gap-2 pt-2">
+              {CAMPUS.map((c) => <Btn key={c} variant="soft" className="h-8 text-xs" onClick={() => add(c, "campus")}>{c}</Btn>)}
+            </div>
+          </div>
+        </Card>
+      )}
       <Segmented value={view} onChange={setView} options={[{ v: "1", l: "Jour" }, { v: "3", l: "3 jours" }, { v: "7", l: "Semaine" }]} />
       <div className="surface overflow-hidden">
         <div className="flex border-b">
           <div className="w-10 shrink-0" />
-          {days.map((d) => <div key={d} className="flex-1 py-2 text-center text-[11px] font-semibold text-muted-foreground">{new Date(d).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric" })}</div>)}
+          {days.map((d) => {
+            const bdays = s.events.filter((e) => e.kind === "birthday" && e.date.slice(5) === d.slice(5));
+            return (
+              <div key={d} className="min-w-0 flex-1 py-2 text-center">
+                <p className="text-[11px] font-semibold text-muted-foreground">{new Date(`${d}T12:00:00`).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric" })}</p>
+                <p className="text-[9px] text-muted-foreground/70">{relativeDay(d)}</p>
+                {bdays.map((b) => (
+                  <button key={b.id} onClick={() => setBday(b)} className="tint-warning mx-auto mt-1 flex max-w-full items-center gap-0.5 truncate rounded px-1 py-0.5 text-[9px] font-semibold">
+                    <Cake className="size-2.5 shrink-0" /><span className="truncate">{b.title}</span>
+                  </button>
+                ))}
+              </div>
+            );
+          })}
         </div>
         <div className="relative flex max-h-[60vh] overflow-y-auto">
           <div className="w-10 shrink-0">
@@ -70,23 +106,13 @@ function Agenda() {
           {days.map((d) => <DayCol key={d} date={d} />)}
         </div>
       </div>
-      <Card title="Ajouter">
-        <div className="space-y-2">
-          <Input placeholder="Titre de l'événement" value={title} onChange={(e) => setTitle(e.target.value)} />
-          <div className="flex flex-wrap gap-2">
-            {(["event", "course", "birthday"] as const).map((k) => <button key={k} onClick={() => setKind(k)}><Pill tone={kind === k ? "primary" : "muted"}>{{ event: "Événement", course: "Cours", birthday: "Anniversaire" }[k]}</Pill></button>)}
-          </div>
-          <div className="flex items-center gap-2 text-sm">
-            <span className="text-muted-foreground">Trajet</span>
-            <Input type="number" className="w-20" value={commute} onChange={(e) => setCommute(+e.target.value)} />min
-            <label className="ml-auto flex items-center gap-2"><input type="checkbox" checked={rt} onChange={(e) => setRt(e.target.checked)} className="accent-primary" />Aller-retour</label>
-          </div>
-          <Btn className="w-full" onClick={() => add()}><Plus className="size-4" />Ajouter</Btn>
-          <div className="flex flex-wrap gap-2 pt-2">
-            {CAMPUS.map((c) => <Btn key={c} variant="soft" className="h-8 text-xs" onClick={() => add(c, "campus")}>{c}</Btn>)}
-          </div>
-        </div>
-      </Card>
+      {bday && (
+        <Card title="Anniversaire" icon={<Cake className="size-4" />} right={<button aria-label="Fermer" onClick={() => setBday(null)}><X className="size-4" /></button>}>
+          <p className="text-sm font-semibold">🎂 {bday.title}</p>
+          <p className="mt-1 text-xs text-muted-foreground">{new Date(`${bday.date}T12:00:00`).toLocaleDateString("fr-FR", { day: "numeric", month: "long" })} · revient chaque année</p>
+          <Btn variant="ghost" className="mt-3 h-8 text-xs" onClick={() => { s.set((st) => ({ events: st.events.filter((x) => x.id !== bday.id) })); setBday(null); }}><X className="size-3.5" />Supprimer</Btn>
+        </Card>
+      )}
       <Card title="Flux iCal externe" icon={<Link2 className="size-4" />}>
         <div className="flex gap-2"><Input placeholder="https://…/calendar.ics" value={ical} onChange={(e) => setIcal(e.target.value)} /><Btn onClick={importIcal}>Importer</Btn></div>
       </Card>
@@ -96,7 +122,7 @@ function Agenda() {
 
 function DayCol({ date }: { date: string }) {
   const s = useFlow();
-  const evs = s.events.filter((e) => e.date === date);
+  const evs = s.events.filter((e) => e.date === date && e.kind !== "birthday");
   const colRef = useRef<HTMLDivElement>(null);
   const drag = (e: React.PointerEvent, ev: CalEvent, resize: boolean) => {
     e.stopPropagation();
@@ -116,9 +142,15 @@ function DayCol({ date }: { date: string }) {
         <div key={ev.id}>
           {ev.commute ? <div className="absolute inset-x-1 rounded-md border border-dashed" style={{ top: (ev.start - H0 - ev.commute / 60) * PX, height: (ev.commute / 60) * PX }} /> : null}
           <div onPointerDown={(e) => drag(e, ev, false)} onDoubleClick={() => s.set((st) => ({ events: st.events.filter((x) => x.id !== ev.id) }))}
-            className={cn("absolute inset-x-1 touch-none select-none overflow-hidden rounded-lg px-1.5 py-1 text-[11px] font-semibold", kindStyle[ev.kind])}
+            className={cn("group absolute inset-x-1 touch-none select-none overflow-hidden rounded-md px-1.5 py-1 text-[11px] font-semibold", kindStyle[ev.kind])}
             style={{ top: (ev.start - H0) * PX, height: (ev.end - ev.start) * PX }}>
             {ev.title}<div className="font-normal opacity-70">{fmtH(ev.start)}</div>
+            <button
+              aria-label={`Supprimer ${ev.title}`}
+              onPointerDown={(e) => e.stopPropagation()}
+              onClick={(e) => { e.stopPropagation(); s.set((st) => ({ events: st.events.filter((x) => x.id !== ev.id) })); }}
+              className="absolute right-0.5 top-0.5 grid size-4 place-items-center rounded-sm bg-background/40 opacity-70 transition hover:opacity-100"
+            ><X className="size-3" /></button>
             <div onPointerDown={(e) => drag(e, ev, true)} className="absolute inset-x-0 bottom-0 h-2 cursor-ns-resize" />
           </div>
         </div>

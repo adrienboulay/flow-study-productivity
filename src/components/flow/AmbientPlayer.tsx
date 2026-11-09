@@ -70,7 +70,7 @@ export function AmbientPlayer() {
     <audio ref={audio} loop playsInline preload="none" aria-label="Audio d’ambiance" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onError={() => { setPlaying(false); setError("Audio indisponible. Réessayez la lecture."); }} />
     {visible && <Page title="Ambiance" subtitle="Lecteur audio">
       <section className="flex flex-col items-center border-b py-8">
-        <div className={cn("tint-feynman grid size-36 place-items-center rounded-3xl text-7xl transition-transform duration-700", playing && "scale-105")}>{track.emoji}</div>
+        <div className={cn("tint-feynman grid size-36 place-items-center rounded-lg text-7xl transition-transform duration-700", playing && "scale-105")}>{track.emoji}</div>
         <p className="mt-6 text-xl font-semibold">{track.name}</p>
         <p className="mt-1 text-xs text-muted-foreground">{playing ? "Lecture en cours" : "En pause"}</p>
         <div className="mt-6 flex items-center gap-5">
