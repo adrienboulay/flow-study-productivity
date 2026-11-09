@@ -31,6 +31,7 @@ const ITEM = 44;
 function Wheel({ value, max, step = 1, label, onChange }: { value: number; max: number; step?: number; label: string; onChange: (v: number) => void }) {
   const ref = useRef<HTMLDivElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
   const items = useMemo(() => Array.from({ length: Math.floor(max / step) + 1 }, (_, i) => i * step), [max, step]);
   useEffect(() => { const el = ref.current; if (el) el.scrollTop = (value / step) * ITEM; }, [value, step]);
   const onScroll = () => {
