@@ -52,7 +52,7 @@
 }
 
 :root {
-  --radius: 0.875rem;
+  --radius: 0.375rem;
   --background: oklch(0.97 0.004 260);
   --foreground: oklch(0.2 0.01 260);
   --card: oklch(1 0 0);
@@ -94,9 +94,9 @@
 }
 
 .dark {
-  --background: oklch(0 0 0);
+  --background: oklch(0.155 0.006 260);
   --foreground: oklch(0.96 0.003 260);
-  --card: oklch(1 0 0 / 4%);
+  --card: oklch(1 0 0 / 3.5%);
   --card-foreground: oklch(0.96 0.003 260);
   --popover: oklch(0.2 0.005 260);
   --popover-foreground: oklch(0.96 0.003 260);
@@ -124,7 +124,7 @@
   --qcm: oklch(0.79 0.115 160);
   --cloze: oklch(0.8 0.105 330);
   --feynman: oklch(0.8 0.09 235);
-  --shadow-surface: inset 0 1px 0 oklch(1 0 0 / 3%), 0 8px 28px oklch(0 0 0 / 18%);
+  --shadow-surface: 0 1px 2px oklch(0 0 0 / 35%);
 }
 
 @layer base {
@@ -139,20 +139,20 @@
   h1, h2, h3 { letter-spacing: 0; }
   button, select { cursor: pointer; }
   select { min-width: 0; max-width: 100%; }
+  input[type="date"], input[type="time"], input[type="datetime-local"] { min-width: 0; max-width: 100%; }
   button:focus-visible, a:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
 }
 
 @utility glass {
   background: var(--glass);
-  backdrop-filter: blur(24px) saturate(160%);
+  backdrop-filter: blur(16px) saturate(140%);
   border: 1px solid var(--glass-border);
 }
 
 @utility surface {
   background: var(--card);
   border: 1px solid var(--border);
-  border-radius: var(--radius-2xl);
-  backdrop-filter: blur(24px) saturate(150%);
+  border-radius: var(--radius-lg);
   box-shadow: var(--shadow-surface);
 }
 
