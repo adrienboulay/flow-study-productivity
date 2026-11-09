@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 
 export function Page({ title, subtitle, action, children }: { title: string; subtitle?: string; action?: ReactNode; children: ReactNode }) {
   return (
-    <div className="mx-auto max-w-2xl px-4 pt-12 pb-32 animate-rise">
+    <div className="mx-auto max-w-2xl px-4 pt-12 pb-44 animate-rise">
       <header className="mb-6 flex items-end justify-between gap-4">
         <div>
           {subtitle && <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">{subtitle}</p>}
@@ -43,19 +43,19 @@ export function Btn({ variant = "solid", className, ...p }: ButtonHTMLAttributes
     ghost: "text-foreground hover:bg-accent",
     danger: "tint-danger",
   }[variant];
-  return <button {...p} className={cn("inline-flex h-10 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition active:scale-[0.97] disabled:opacity-40", v, className)} />;
+  return <button {...p} className={cn("inline-flex h-10 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold transition active:scale-[0.97] disabled:opacity-40", v, className)} />;
 }
 
 export function Input(p: InputHTMLAttributes<HTMLInputElement>) {
-  return <input {...p} className={cn("h-11 w-full rounded-xl bg-muted px-4 text-sm outline-none placeholder:text-muted-foreground focus:ring-2 focus:ring-ring", p.className)} />;
+  return <input {...p} className={cn("h-11 w-full rounded-lg bg-muted px-4 text-sm outline-none placeholder:text-muted-foreground focus:ring-2 focus:ring-ring", p.className)} />;
 }
 export function Textarea(p: TextareaHTMLAttributes<HTMLTextAreaElement>) {
-  return <textarea {...p} className={cn("w-full rounded-xl bg-muted p-4 text-sm outline-none placeholder:text-muted-foreground focus:ring-2 focus:ring-ring", p.className)} />;
+  return <textarea {...p} className={cn("w-full rounded-lg bg-muted p-4 text-sm outline-none placeholder:text-muted-foreground focus:ring-2 focus:ring-ring", p.className)} />;
 }
 
 export function Segmented<T extends string>({ value, options, onChange }: { value: T; options: { v: T; l: ReactNode }[]; onChange: (v: T) => void }) {
   return (
-    <div className="flex gap-1 overflow-x-auto rounded-xl bg-muted p-1 no-scrollbar">
+    <div className="flex gap-1 overflow-x-auto rounded-lg bg-muted p-1 no-scrollbar">
       {options.map((o) => (
         <button key={o.v} onClick={() => onChange(o.v)} className={cn("flex-1 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition", value === o.v ? "bg-card text-foreground shadow-sm" : "text-muted-foreground")}>
           {o.l}

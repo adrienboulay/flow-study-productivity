@@ -2,6 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Play, Pause, RotateCcw, Plus, Check } from "lucide-react";
 import { useFlow } from "@/lib/store";
+import { initialTimer, timerSeconds, toggleTimer, type FocusTimer } from "@/lib/focus-timer";
+import { Btn } from "@/components/flow/ui";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/focus")({
@@ -22,29 +24,6 @@ export const Route = createFileRoute("/focus")({
 const POMO = [10, 25, 60];
 const EXAM = [30, 60, 90, 120];
 const BREAK = 5 * 60;
-const DEFAULT_CFG = { autoBreak: false, autoWork: false, alarmWork: true, alarmBreak: true, alarmExam: true };
-
-/** Short triple beep via Web Audio — no asset needed, works offline. */
-function beep(times = 3) {
-  try {
-    const w = window as unknown as { AudioContext?: typeof AudioContext; webkitAudioContext?: typeof AudioContext };
-    const AC = w.AudioContext ?? w.webkitAudioContext;
-    if (!AC) return;
-    const ctx = new AC();
-    for (let i = 0; i < times; i++) {
-      const o = ctx.createOscillator();
-      const g = ctx.createGain();
-      o.connect(g); g.connect(ctx.destination);
-      o.frequency.value = 880; o.type = "sine";
-      const t0 = ctx.currentTime + i * 0.28;
-      g.gain.setValueAtTime(0.0001, t0);
-      g.gain.exponentialRampToValueAtTime(0.3, t0 + 0.02);
-      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.22);
-      o.start(t0); o.stop(t0 + 0.24);
-    }
-    setTimeout(() => void ctx.close(), times * 280 + 500);
-  } catch { /* noop */ }
-}
 
 const ITEM = 44;
 
@@ -52,6 +31,7 @@ const ITEM = 44;
 function Wheel({ value, max, step = 1, label, onChange }: { value: number; max: number; step?: number; label: string; onChange: (v: number) => void }) {
   const ref = useRef<HTMLDivElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
   const items = useMemo(() => Array.from({ length: Math.floor(max / step) + 1 }, (_, i) => i * step), [max, step]);
   useEffect(() => { const el = ref.current; if (el) el.scrollTop = (value / step) * ITEM; }, [value, step]);
   const onScroll = () => {
@@ -88,62 +68,34 @@ function Focus() {
   const tasks = allTasks.filter((t) => t.status !== "done");
   const events = useFlow((s) => s.events);
   const link = useFlow((s) => s.focusLink);
-  const cfg = useFlow((s) => s.focus) ?? DEFAULT_CFG;
   const set = useFlow((s) => s.set);
-  const [mode, setMode] = useState<"pomo" | "exam">("pomo");
-  const [countUp, setCountUp] = useState(false);
-  const [total, setTotal] = useState((m ?? 25) * 60);
-  const [endAt, setEndAt] = useState<number | null>(null);
-  const [startAt, setStartAt] = useState<number | null>(null);
-  const [left, setLeft] = useState(total);
-  const [phase, setPhase] = useState<"work" | "break">("work");
+  const timerState = useFlow((s) => s.timer);
+  const { mode, countUp, total, endAt, startAt, phase, finished } = timerState;
+  const update = (patch: Partial<FocusTimer>) => set((s) => ({ timer: { ...s.timer, ...patch } }));
+  const [now, setNow] = useState(Date.now());
+  const left = timerSeconds(timerState, now);
+  useEffect(() => {
+    if (m && Number.isFinite(m) && m > 0 && useFlow.getState().timer.endAt === null && useFlow.getState().timer.startAt === null && useFlow.getState().timer.left === useFlow.getState().timer.total && !useFlow.getState().timer.finished) {
+      set({ timer: initialTimer(Math.min(299, m)) });
+    }
+  }, [m, set]);
   const [stealth, setStealth] = useState(false);
-  const [finished, setFinished] = useState(false);
   const linked = link?.kind === "task" ? allTasks.find((t) => t.id === link.id) : events.find((e) => e.id === link?.id);
   const idle = useRef(0);
 
-  // Timestamp-based ticking keeps time accurate when the tab is backgrounded.
   useEffect(() => {
-    const t = setInterval(() => {
-      if (countUp && startAt) setLeft(Math.floor((Date.now() - startAt) / 1000));
-      else if (endAt) {
-        const l = Math.max(0, Math.round((endAt - Date.now()) / 1000));
-        setLeft(l);
-        if (l === 0) {
-          setEndAt(null);
-          try { navigator.vibrate?.(300); } catch { /* noop */ }
-          if (mode === "exam") {
-            if (cfg.alarmExam) beep();
-            setFinished(true);
-          } else if (phase === "work") {
-            if (cfg.alarmWork) beep();
-            setPhase("break");
-            setLeft(BREAK);
-            if (cfg.autoBreak) setEndAt(Date.now() + BREAK * 1000);
-            else setFinished(true);
-          } else {
-            if (cfg.alarmBreak) beep();
-            setPhase("work");
-            setLeft(total);
-            if (cfg.autoWork) setEndAt(Date.now() + total * 1000);
-          }
-        }
-      }
-      idle.current++;
-      setStealth(idle.current > 8);
-    }, 1000);
-    return () => clearInterval(t);
-  }, [endAt, startAt, countUp, mode, phase, total, cfg]);
-
-  const running = !!endAt || !!startAt;
+    const tick = () => { setNow(Date.now()); idle.current++; setStealth(idle.current > 32); };
+    const interval = setInterval(tick, 250);
+    document.addEventListener("visibilitychange", tick);
+    return () => { clearInterval(interval); document.removeEventListener("visibilitychange", tick); };
+  }, []);
+  const running = endAt !== null || startAt !== null;
   const wake = () => { idle.current = 0; setStealth(false); };
-  const toggle = () => {
-    wake();
-    setFinished(false);
-    if (running) { setEndAt(null); setStartAt(null); return; }
-    if (countUp) setStartAt(Date.now() - left * 1000); else setEndAt(Date.now() + left * 1000);
+  const toggle = () => { wake(); set({ timer: toggleTimer(useFlow.getState().timer, Date.now()) }); setNow(Date.now()); };
+  const pick = (min: number, nextMode = mode) => {
+    const seconds = Math.max(1, min) * 60;
+    update({ mode: nextMode, total: seconds, left: countUp ? 0 : seconds, endAt: null, startAt: null, phase: "work", finished: false });
   };
-  const pick = (min: number) => { const v = Math.max(1, min); setTotal(v * 60); setLeft(countUp ? 0 : v * 60); setEndAt(null); setStartAt(null); setPhase("work"); setFinished(false); };
   const mm = String(Math.floor(left / 60)).padStart(2, "0");
   const ss = String(left % 60).padStart(2, "0");
   const hh = Math.floor(left / 3600);
@@ -152,29 +104,29 @@ function Focus() {
 
   if (finished) {
     return (
-      <div onPointerDown={wake} className="focus-done fixed inset-0 z-40 flex flex-col items-center justify-center px-6 text-oled-foreground">
+      <div onPointerDown={wake} className={cn(mode === "exam" ? "focus-done" : "focus-break", "fixed inset-0 z-40 flex flex-col items-center justify-center px-6 pb-40 text-oled-foreground")}>
         <Check className="size-16" />
         <p className="mt-6 text-3xl font-semibold">{mode === "exam" ? "Examen terminé" : phase === "break" ? "Session terminée" : "Pause terminée"}</p>
         <p className="mt-2 text-sm opacity-70">{mode === "exam" ? "Prenez une vraie pause, vous l'avez mérité." : phase === "break" ? "Place à la récupération." : "Prêt à repartir ?"}</p>
         <div className="mt-10 flex flex-wrap justify-center gap-3">
           {mode === "pomo" && phase === "break" && (
-            <button onClick={() => { setFinished(false); setEndAt(Date.now() + BREAK * 1000); setLeft(BREAK); }} className="rounded-lg bg-oled-foreground px-5 py-3 text-sm font-semibold text-oled">Lancer la pause (5 min)</button>
+            <Btn variant="ghost" onClick={() => { update({ finished: false, endAt: Date.now() + BREAK * 1000, left: BREAK }); }} className="rounded-lg bg-oled-foreground px-5 py-3 text-sm font-semibold text-oled">Lancer la pause (5 min)</Btn>
           )}
           {mode === "pomo" && phase === "work" && (
-            <button onClick={() => { setFinished(false); setEndAt(Date.now() + total * 1000); setLeft(total); }} className="rounded-lg bg-oled-foreground px-5 py-3 text-sm font-semibold text-oled">Reprendre le travail</button>
+            <Btn variant="ghost" onClick={() => { update({ finished: false, endAt: Date.now() + total * 1000, left: total }); }} className="rounded-lg bg-oled-foreground px-5 py-3 text-sm font-semibold text-oled">Reprendre le travail</Btn>
           )}
-          <button onClick={() => { setFinished(false); setPhase("work"); setLeft(countUp ? 0 : total); }} className="rounded-lg border border-oled-foreground/30 px-5 py-3 text-sm font-semibold">Fermer</button>
+          <Btn variant="ghost" onClick={() => { update({ finished: false, phase: "work", left: countUp ? 0 : total, endAt: null, startAt: null }); }} className="rounded-lg border border-oled-foreground/30 px-5 py-3 text-sm font-semibold">Fermer</Btn>
         </div>
       </div>
     );
   }
 
   return (
-    <div onPointerDown={wake} className={cn("fixed inset-0 z-40 flex flex-col items-center overflow-y-auto px-6 pt-8 pb-28 text-oled-foreground transition-colors duration-700", phase === "break" && mode === "pomo" ? "focus-break" : "bg-oled")}>
+    <div onPointerDown={wake} className={cn("fixed inset-0 z-40 flex flex-col items-center overflow-y-auto px-6 pt-8 pb-44 text-oled-foreground transition-colors duration-700", phase === "break" && mode === "pomo" ? "focus-break" : "bg-oled")}>
       <div className="my-auto flex w-full max-w-lg flex-col items-center py-4">
       <div className="mb-10 flex gap-1 rounded-lg bg-secondary/40 p-1 text-xs font-semibold">
         {(["pomo", "exam"] as const).map((x) => (
-          <button key={x} onClick={() => { setMode(x); pick(x === "pomo" ? 25 : 60); }} className={cn("rounded-md px-4 py-1.5", mode === x ? "bg-secondary" : "opacity-50")}>{x === "pomo" ? "Pomodoro" : "Examen"}</button>
+          <Btn variant="ghost" key={x} onClick={() => { pick(x === "pomo" ? 25 : 60, x); }} className={cn("rounded-md px-4 py-1.5", mode === x ? "bg-secondary" : "opacity-50")}>{x === "pomo" ? "Pomodoro" : "Examen"}</Btn>
         ))}
       </div>
       <p className="mb-2 text-xs uppercase tracking-[0.3em] opacity-50">{mode === "pomo" ? (phase === "work" ? "Concentration" : "Pause") : countUp ? "Chrono" : "Compte à rebours"}</p>
@@ -183,9 +135,9 @@ function Focus() {
       </p>
       {linked && <p className="mt-4 max-w-full break-words text-center text-sm opacity-60">↳ {linked.title}</p>}
       <div className="mt-10 flex items-center gap-4">
-        <button aria-label="Réinitialiser" onClick={() => pick(total / 60)} className="grid size-14 place-items-center rounded-full bg-secondary/40"><RotateCcw className="size-5" /></button>
-        <button aria-label={running ? "Pause" : "Démarrer"} onClick={toggle} className="grid size-20 place-items-center rounded-full bg-oled-foreground text-oled">{running ? <Pause className="size-8" /> : <Play className="size-8 translate-x-0.5" />}</button>
-        <button aria-label="+15 min" onClick={() => { if (endAt) setEndAt(endAt + 900000); else setLeft(left + 900); }} className="grid size-14 place-items-center rounded-full bg-secondary/40 text-xs font-semibold"><Plus className="size-4" />15</button>
+        <Btn variant="ghost" aria-label="Réinitialiser" onClick={() => pick(total / 60)} className="grid size-14 place-items-center rounded-full bg-secondary/40"><RotateCcw className="size-5" /></Btn>
+        <Btn variant="ghost" aria-label={running ? "Pause" : "Démarrer"} onClick={toggle} className="grid size-20 place-items-center rounded-full bg-oled-foreground text-oled">{running ? <Pause className="size-8" /> : <Play className="size-8 translate-x-0.5" />}</Btn>
+        <Btn variant="ghost" aria-label="+15 min" onClick={() => { if (endAt !== null) update({ endAt: endAt + 900000 }); else if (!countUp) update({ left: left + 900 }); }} className="grid size-14 place-items-center rounded-full bg-secondary/40 text-xs font-semibold"><Plus className="size-4" />15</Btn>
       </div>
       {!running && !countUp && (
         <div className="mt-8 flex items-start gap-4">
@@ -196,9 +148,9 @@ function Focus() {
       )}
       <div className="mt-8 flex flex-wrap justify-center gap-2">
         {(mode === "pomo" ? POMO : EXAM).map((x) => (
-          <button key={x} onClick={() => pick(x)} className={cn("rounded-full px-4 py-1.5 text-xs font-semibold", total === x * 60 ? "bg-secondary" : "bg-secondary/30 opacity-70")}>{x >= 60 ? `${Math.floor(x / 60)}h${x % 60 ? x % 60 : ""}` : `${x} min`}</button>
+          <Btn variant="ghost" key={x} onClick={() => pick(x)} className={cn("rounded-full px-4 py-1.5 text-xs font-semibold", total === x * 60 ? "bg-secondary" : "bg-secondary/30 opacity-70")}>{x >= 60 ? `${Math.floor(x / 60)}h${x % 60 ? x % 60 : ""}` : `${x} min`}</Btn>
         ))}
-        {mode === "exam" && <button onClick={() => { setCountUp(!countUp); setLeft(countUp ? total : 0); setEndAt(null); setStartAt(null); }} className="rounded-full bg-secondary/30 px-4 py-1.5 text-xs font-semibold">{countUp ? "↓ Décompte" : "↑ Chrono"}</button>}
+        {mode === "exam" && <Btn variant="ghost" onClick={() => { update({ countUp: !countUp, left: countUp ? total : 0, endAt: null, startAt: null }); }} className="rounded-full bg-secondary/30 px-4 py-1.5 text-xs font-semibold">{countUp ? "↓ Décompte" : "↑ Chrono"}</Btn>}
       </div>
       <select aria-label="Lier la session" value={link ? `${link.kind}:${link.id}` : ""} onChange={(e) => { const [kind, id] = e.target.value.split(":"); set({ focusLink: id && (kind === "task" || kind === "event") ? { kind, id } : null }); }} className="mt-6 w-full max-w-xs rounded-lg bg-secondary/30 px-4 py-2.5 text-sm outline-none">
         <option value="">Session libre</option>

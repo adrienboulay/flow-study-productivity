@@ -20,13 +20,13 @@ export function TabBar() {
   const order = useFlow((s) => s.tabOrder);
   const { pathname } = useLocation();
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-50 glass border-x-0 border-b-0 pb-safe">
+    <nav className="fixed inset-x-0 bottom-0 z-50 border-t bg-popover pb-safe">
       <div className="mx-auto flex max-w-2xl gap-1 overflow-x-auto px-2 pt-2 no-scrollbar">
         {order.map((id) => {
           const { to, label, Icon } = TAB_META[id];
           const active = to === "/" ? pathname === "/" : pathname.startsWith(to);
           return (
-            <Link key={id} to={to} className={cn("flex min-w-[64px] flex-col items-center gap-1 rounded-xl px-2 py-1.5 transition", active ? "text-primary" : "text-muted-foreground")}>
+            <Link key={id} to={to} className={cn("flex min-w-[64px] flex-col items-center gap-1 rounded-lg px-2 py-1.5 transition", active ? "text-primary" : "text-muted-foreground")}>
               <Icon className="size-6" strokeWidth={active ? 2.2 : 1.7} />
               <span className="text-[10px] font-medium">{label}</span>
             </Link>

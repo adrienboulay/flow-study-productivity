@@ -125,18 +125,28 @@ function DayCol({ date }: { date: string }) {
   const evs = s.events.filter((e) => e.date === date && e.kind !== "birthday");
   const colRef = useRef<HTMLDivElement>(null);
   const drag = (e: React.PointerEvent, ev: CalEvent, resize: boolean) => {
+    if (e.button !== 0) return;
     e.stopPropagation();
-    (e.target as HTMLElement).setPointerCapture(e.pointerId);
+    e.preventDefault();
+    const target = e.currentTarget as HTMLElement;
+    target.setPointerCapture(e.pointerId);
     const y0 = e.clientY, s0 = ev.start, e0 = ev.end;
+    let proposed = { ...ev };
     const move = (m: PointerEvent) => {
       const dh = Math.round(((m.clientY - y0) / PX) * 4) / 4;
-      s.set((st) => ({ events: st.events.map((x) => x.id !== ev.id ? x : resize ? { ...x, end: Math.max(s0 + 0.25, e0 + dh) } : { ...x, start: Math.max(H0, s0 + dh), end: Math.max(H0, s0 + dh) + (e0 - s0) }) }));
+      const day = document.elementFromPoint(m.clientX, m.clientY)?.closest<HTMLElement>("[data-calendar-date]")?.dataset['calendarDate'];
+      const start = Math.max(H0, Math.min(H1 - (e0 - s0), s0 + dh));
+      proposed = resize ? { ...ev, end: Math.min(H1, Math.max(s0 + 0.25, e0 + dh)) } : { ...ev, date: day ?? proposed.date, start, end: start + (e0 - s0) };
+      s.set((st) => ({ events: st.events.map((x) => x.id === ev.id ? proposed : x) }));
     };
-    const up = () => { window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); };
+    const cleanup = () => { window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", cancel); if (target.hasPointerCapture(e.pointerId)) target.releasePointerCapture(e.pointerId); };
+    const up = () => { cleanup(); };
+    const cancel = () => { s.set((st) => ({ events: st.events.map((x) => x.id === ev.id ? ev : x) })); cleanup(); };
     window.addEventListener("pointermove", move); window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", cancel);
   };
   return (
-    <div ref={colRef} className="relative flex-1 border-l" style={{ height: (H1 - H0) * PX }}>
+    <div ref={colRef} data-calendar-date={date} aria-label={`Journée ${date}`} className="relative min-w-0 flex-1 border-l" style={{ height: (H1 - H0) * PX }}>
       {Array.from({ length: H1 - H0 }, (_, i) => <div key={i} style={{ top: i * PX }} className="absolute inset-x-0 border-t border-border/50" />)}
       {evs.map((ev) => (
         <div key={ev.id}>
@@ -144,13 +154,13 @@ function DayCol({ date }: { date: string }) {
           <div onPointerDown={(e) => drag(e, ev, false)} onDoubleClick={() => s.set((st) => ({ events: st.events.filter((x) => x.id !== ev.id) }))}
             className={cn("group absolute inset-x-1 touch-none select-none overflow-hidden rounded-md px-1.5 py-1 text-[11px] font-semibold", kindStyle[ev.kind])}
             style={{ top: (ev.start - H0) * PX, height: (ev.end - ev.start) * PX }}>
-            {ev.title}<div className="font-normal opacity-70">{fmtH(ev.start)}</div>
-            <button
+            <span className="block break-words pr-4">{ev.title}</span><div className="font-normal opacity-70">{fmtH(ev.start)}</div>
+            <Btn variant="ghost"
               aria-label={`Supprimer ${ev.title}`}
               onPointerDown={(e) => e.stopPropagation()}
               onClick={(e) => { e.stopPropagation(); s.set((st) => ({ events: st.events.filter((x) => x.id !== ev.id) })); }}
-              className="absolute right-0.5 top-0.5 grid size-4 place-items-center rounded-sm bg-background/40 opacity-70 transition hover:opacity-100"
-            ><X className="size-3" /></button>
+              className="absolute right-0.5 top-0.5 grid size-4 place-items-center rounded-sm bg-background/40 p-0 opacity-70 transition hover:opacity-100"
+            ><X className="size-3" /></Btn>
             <div onPointerDown={(e) => drag(e, ev, true)} className="absolute inset-x-0 bottom-0 h-2 cursor-ns-resize" />
           </div>
         </div>

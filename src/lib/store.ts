@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { initialTimer, type FocusTimer } from "./focus-timer";
 
 export const uid = () => Math.random().toString(36).slice(2, 10);
 export const todayKey = (d = new Date()) => d.toISOString().slice(0, 10);
@@ -39,6 +40,7 @@ interface State {
   ratpLines: string[];
   focusLink: { kind: "task" | "event"; id: string } | null;
   audio: { track: number; volume: number };
+  timer: FocusTimer;
   focus: { autoBreak: boolean; autoWork: boolean; alarmWork: boolean; alarmBreak: boolean; alarmExam: boolean };
   set: (p: Partial<State> | ((s: State) => Partial<State>)) => void;
 }
@@ -75,6 +77,7 @@ export const useFlow = create<State>()(
       ratpLines: [],
       focusLink: null,
       audio: { track: 0, volume: 0.6 },
+      timer: initialTimer(),
       focus: { autoBreak: false, autoWork: false, alarmWork: true, alarmBreak: true, alarmExam: true },
       set: (p) => set(p as never),
     }),

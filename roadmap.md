@@ -18,3 +18,10 @@
 - [x] Habitudes : jours de la semaine configurables par habitude.
 - [x] Agenda : bouton "+" en haut à droite, croix de suppression sur événements, anniversaires en petit en haut du jour avec détails cliquables.
 - [x] Vérification visuelle mobile des nouveaux parcours (focus, révisions, agenda, habitudes).
+
+# Nouveau brief : import et persistance
+- [x] Déplacement des événements entre jours, souris et geste tactile vérifiés.
+- [x] Import flashcards/QCM multiformat avec aperçu et validation groupée.
+- [x] Minuteur global persistant avec rattrapage des cycles et pause exacte.
+- [x] Mini-lecteur permanent et suppression des derniers effets verre.
+- [x] 25 tests et parcours navigateur desktop/mobile validés ; audio sous verrouillage sur téléphone physique non vérifiable ici.
