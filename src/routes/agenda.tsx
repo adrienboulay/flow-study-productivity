@@ -154,7 +154,7 @@ function DayCol({ date }: { date: string }) {
           <div onPointerDown={(e) => drag(e, ev, false)} onDoubleClick={() => s.set((st) => ({ events: st.events.filter((x) => x.id !== ev.id) }))}
             className={cn("group absolute inset-x-1 touch-none select-none overflow-hidden rounded-md px-1.5 py-1 text-[11px] font-semibold", kindStyle[ev.kind])}
             style={{ top: (ev.start - H0) * PX, height: (ev.end - ev.start) * PX }}>
-            <span className="block break-words pr-4">{ev.title}</span><div className="font-normal opacity-70">{fmtH(ev.start)}</div>
+            <span className="block break-words pr-4">{ev.title}</span><div className="data font-normal opacity-70">{fmtH(ev.start)}</div>
             <Btn variant="ghost"
               aria-label={`Supprimer ${ev.title}`}
               onPointerDown={(e) => e.stopPropagation()}

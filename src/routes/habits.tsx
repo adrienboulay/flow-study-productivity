@@ -67,7 +67,7 @@ function Habits() {
               <div className="min-w-0 pr-2">
                 <p className="break-words text-xs font-semibold">{h.name}</p>
                 <div className="mt-1 flex items-center gap-2">
-                  <span className={cn("text-sm font-semibold", st ? "text-warning" : "text-muted-foreground")}>🔥 {st}</span>
+                  <span className={cn("data text-sm font-semibold", st ? "text-warning" : "text-muted-foreground")}>🔥 {st}</span>
                   <Btn variant="ghost" className={cn("h-6 px-1", editDays === h.id && "tint-primary")} aria-label={`Jours de ${h.name}`} onClick={() => setEditDays(editDays === h.id ? null : h.id)}><CalendarDays className="size-3 text-muted-foreground" /></Btn>
                   <Btn variant="ghost" className="h-6 px-1" aria-label={`Supprimer ${h.name}`} onClick={() => s.set((x) => ({ habits: x.habits.filter((y) => y.id !== h.id) }))}><Trash2 className="size-3 text-muted-foreground" /></Btn>
                 </div>

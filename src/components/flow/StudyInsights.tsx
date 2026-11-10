@@ -19,12 +19,12 @@ export function StudyInsights() {
       <h2 className="mb-4 flex items-center gap-2 text-sm font-semibold"><Clock3 className="size-4 text-flash" />Activité récente & urgences partiels</h2>
       <div className="grid grid-cols-2 gap-4">
         <div className="min-w-0">
-          <h3 className="mb-2 text-[11px] font-medium uppercase text-muted-foreground">Dernières révisions</h3>
+          <h3 className="mb-2 eyebrow">Dernières révisions</h3>
           {recent.length ? recent.map((l) => <Link key={l.id} to="/study" search={{ lesson: l.id }} className="flex items-center gap-2 py-2"><BookOpen className="size-4 shrink-0 text-fiche" /><div className="min-w-0"><p className="break-words text-sm font-medium">{l.title}</p><SubjectBadge subject={l.subject} /></div></Link>) : <p className="py-2 text-xs text-muted-foreground">Aucune révision enregistrée.</p>}
         </div>
         <div className="min-w-0">
-          <h3 className="mb-2 text-[11px] font-medium uppercase text-muted-foreground">Prochains examens</h3>
-          {next.length ? next.map((e) => { const d = daysUntil(e.date); return <Link key={e.id} to="/uni" className="flex items-center gap-2 py-2"><GraduationCap className="size-4 shrink-0 text-qcm" /><div className="min-w-0 flex-1"><p className="break-words text-sm font-medium">{e.title}</p><SubjectBadge subject={e.subject} /></div><Pill tone={d <= 2 ? "danger" : d <= 7 ? "warning" : "success"}>J-{d}</Pill></Link>; }) : <p className="py-2 text-xs text-muted-foreground">Aucun examen à venir.</p>}
+          <h3 className="mb-2 eyebrow">Prochains examens</h3>
+          {next.length ? next.map((e) => { const d = daysUntil(e.date); return <Link key={e.id} to="/uni" className="flex items-center gap-2 py-2"><GraduationCap className="size-4 shrink-0 text-qcm" /><div className="min-w-0 flex-1"><p className="break-words text-sm font-medium">{e.title}</p><SubjectBadge subject={e.subject} /></div><Pill tone={d <= 2 ? "danger" : d <= 7 ? "warning" : "success"}><span className="data">J-{d}</span></Pill></Link>; }) : <p className="py-2 text-xs text-muted-foreground">Aucun examen à venir.</p>}
         </div>
       </div>
     </section>

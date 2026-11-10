@@ -6,8 +6,8 @@ export function Page({ title, subtitle, action, children }: { title: string; sub
     <div className="mx-auto max-w-2xl px-4 pt-12 pb-44 animate-rise">
       <header className="mb-6 flex items-end justify-between gap-4">
         <div>
-          {subtitle && <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">{subtitle}</p>}
-           <h1 className="break-words text-3xl font-bold">{title}</h1>
+          {subtitle && <p className="eyebrow mb-1">{subtitle}</p>}
+           <h1 className="break-words font-display text-3xl font-bold tracking-tight">{title}</h1>
         </div>
         {action}
       </header>
@@ -21,7 +21,7 @@ export function Card({ title, icon, children, className, right }: { title?: stri
     <section className={cn("surface p-4", className)}>
       {title && (
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="flex items-center gap-2 text-sm font-semibold text-muted-foreground">{icon}{title}</h2>
+          <h2 className="flex items-center gap-2 font-display text-sm font-semibold tracking-tight text-foreground/85">{icon}{title}</h2>
           {right}
         </div>
       )}
@@ -33,7 +33,7 @@ export function Card({ title, icon, children, className, right }: { title?: stri
 const tones = { success: "tint-success", warning: "tint-warning", danger: "tint-danger", uni: "tint-uni", primary: "tint-primary", muted: "tint-muted", fiche: "tint-fiche", flash: "tint-flash", qcm: "tint-qcm", cloze: "tint-cloze", feynman: "tint-feynman" } as const;
 export type Tone = keyof typeof tones;
 export function Pill({ tone = "muted", children, className }: { tone?: Tone; children: ReactNode; className?: string }) {
-  return <span className={cn("satin-pill inline-flex max-w-full items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold", tones[tone], className)}>{children}</span>;
+  return <span className={cn("satin-pill inline-flex max-w-full items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold tracking-wide", tones[tone], className)}>{children}</span>;
 }
 
 export function Btn({ variant = "solid", className, ...p }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "solid" | "soft" | "ghost" | "danger" }) {
