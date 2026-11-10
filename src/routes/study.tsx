@@ -97,7 +97,7 @@ function StudyDashboard({ onPick }: { onPick: (id: string) => void }) {
     <section className="grid gap-3 sm:grid-cols-3">
       {sections.map((sec) => (
         <div key={sec.title} className="surface min-w-0 p-3">
-          <h3 className="mb-2 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{sec.icon}{sec.title}</h3>
+          <h3 className="mb-2 flex items-center gap-2 eyebrow">{sec.icon}{sec.title}</h3>
           {sec.list.length ? sec.list.map((l) => (
             <button key={l.id} onClick={() => onPick(l.id)} className="flex w-full items-center gap-2 rounded-md px-1 py-1.5 text-left hover:bg-accent">
               <span className="min-w-0 flex-1 break-words text-xs font-medium">{l.title}</span>

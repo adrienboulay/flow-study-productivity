@@ -35,7 +35,7 @@ function Weather() {
     <Card title="Météo · Paris" icon={<CloudSun className="size-4" />}>
       {w ? (
         <div className="flex items-end justify-between">
-          <span className="text-5xl font-light tracking-tight">{Math.round(w.t)}°</span>
+          <span className="data text-5xl font-light">{Math.round(w.t)}°</span>
           <div className="text-right text-sm text-muted-foreground"><p>{WMO[w.code] ?? "—"}</p><p>↑{Math.round(w.max)}° ↓{Math.round(w.min)}°</p></div>
         </div>
       ) : <p className="text-sm text-muted-foreground">Chargement…</p>}
@@ -106,7 +106,7 @@ function Home() {
           <div className="grid gap-4 sm:grid-cols-2">
             <Weather />
             <Card title="Trajets & alertes" icon={<Train className="size-4" />}>
-              <p className="text-2xl font-semibold">{commute} min</p>
+              <p className="data text-2xl font-semibold">{commute} min</p>
               <p className="text-sm text-muted-foreground">de trajet prévu aujourd'hui</p>
               <div className="mt-3 flex flex-wrap gap-2">{s.ratpLines.map((line) => <a key={line} href={ratpUrl(line)} target="_blank" rel="noopener noreferrer" className="tint-primary rounded-lg px-3 py-2 text-xs font-semibold">{line} ↗</a>)}</div>
               <p className="mt-2 text-xs text-muted-foreground">{s.ratpLines.length ? "Info trafic : consulter RATP" : "Aucune ligne favorite configurée."}</p>
@@ -133,7 +133,7 @@ function Home() {
 }
 
 function Stat({ n, l }: { n: number; l: string }) {
-  return <div className="rounded-xl bg-muted py-3"><p className="text-2xl font-semibold">{n}</p><p className="text-[11px] text-muted-foreground">{l}</p></div>;
+  return <div className="rounded-xl bg-muted py-3"><p className="data text-2xl font-semibold">{n}</p><p className="eyebrow mt-1">{l}</p></div>;
 }
 function QuoteCard({ q }: { q?: string }) {
   return <Card><p className="flex gap-2 text-sm italic text-muted-foreground"><Quote className="size-4 shrink-0" />{q}</p></Card>;

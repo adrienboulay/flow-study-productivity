@@ -50,14 +50,14 @@ function Wheel({ value, max, step = 1, label, onChange }: { value: number; max: 
       <div className="relative h-[176px] w-20 overflow-hidden">
         <div ref={ref} onScroll={onScroll} className="h-full snap-y snap-mandatory overflow-y-auto no-scrollbar" style={{ paddingTop: (176 - ITEM) / 2, paddingBottom: (176 - ITEM) / 2 }}>
           {items.map((v) => (
-            <div key={v} style={{ height: ITEM }} className={cn("flex snap-center items-center justify-center text-2xl font-extralight tabular-nums transition-opacity", v === value ? "opacity-100" : "opacity-30")}>
+            <div key={v} style={{ height: ITEM }} className={cn("flex snap-center items-center justify-center data text-2xl font-light transition-opacity", v === value ? "opacity-100" : "opacity-30")}>
               {String(v).padStart(2, "0")}
             </div>
           ))}
         </div>
         <div className="pointer-events-none absolute inset-x-1 top-1/2 h-[44px] -translate-y-1/2 rounded-lg border border-current opacity-15" />
       </div>
-      <p className="text-[10px] font-semibold uppercase tracking-[0.2em] opacity-50">{label}</p>
+      <p className="eyebrow">{label}</p>
     </div>
   );
 }
@@ -130,7 +130,7 @@ function Focus() {
         ))}
       </div>
       <p className="mb-2 text-xs uppercase tracking-[0.3em] opacity-50">{mode === "pomo" ? (phase === "work" ? "Concentration" : "Pause") : countUp ? "Chrono" : "Compte à rebours"}</p>
-      <p className="font-mono text-7xl font-extralight tabular-nums tracking-tight sm:text-8xl">
+      <p className="data text-7xl font-light tabular-nums tracking-tight sm:text-8xl">
         {hh > 0 ? `${hh}:${String(Math.floor((left % 3600) / 60)).padStart(2, "0")}` : mm}:{stealth && running ? "--" : ss}
       </p>
       {linked && <p className="mt-4 max-w-full break-words text-center text-sm opacity-60">↳ {linked.title}</p>}
