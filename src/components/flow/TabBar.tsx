@@ -20,7 +20,7 @@ export function TabBar() {
   const order = useFlow((s) => s.tabOrder);
   const { pathname } = useLocation();
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-50 border-t bg-popover pb-safe">
+    <nav className="floating-surface fixed inset-x-0 bottom-0 z-50 border-t pb-safe">
       <div className="mx-auto flex max-w-2xl gap-1 overflow-x-auto px-2 pt-2 no-scrollbar">
         {order.map((id) => {
           const { to, label, Icon } = TAB_META[id];

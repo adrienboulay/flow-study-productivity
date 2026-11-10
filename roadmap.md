@@ -1,4 +1,5 @@
 # Flow refinements
+- [x] Finitions studio : ombres multicouches, reflets d’arête et au survol, contours nuancés, boutons/pastilles satinés, navigation et mini-lecteur dépolis, accents thématiques sélectionnés.
 - [x] Rich OLED/glass tokens and semantic format/subject colors.
 - [x] Modular two-step study creation and recent review/exam summary.
 - [x] Monday–Sunday habit matrix and dynamic cognitive load.
