@@ -91,6 +91,19 @@
   --cloze: oklch(0.54 0.16 330);
   --feynman: oklch(0.51 0.12 235);
   --shadow-surface: 0 8px 30px oklch(0 0 0 / 4%);
+  --edge-highlight: oklch(1 0 0 / 75%);
+  --edge-border: oklch(0.2 0.01 260 / 15%);
+  --reflection: oklch(1 0 0 / 45%);
+  --reflection-hover: oklch(1 0 0 / 65%);
+  --surface-fill: oklch(1 0 0 / 94%);
+  --floating-fill: oklch(1 0 0 / 86%);
+  --gradient-edge: linear-gradient(160deg, var(--edge-highlight), var(--border) 40%, var(--edge-border));
+  --gradient-surface: linear-gradient(165deg, var(--reflection), transparent 55%), linear-gradient(var(--surface-fill), var(--surface-fill));
+  --gradient-surface-hover: linear-gradient(165deg, var(--reflection-hover), transparent 65%), linear-gradient(var(--surface-fill), var(--surface-fill));
+  --gradient-satin: linear-gradient(180deg, var(--reflection), transparent);
+  --shadow-control: inset 0 1px 0 var(--edge-highlight), 0 1px 2px oklch(0 0 0 / 8%);
+  --shadow-floating: inset 0 1px 0 var(--edge-highlight), 0 -4px 24px oklch(0 0 0 / 8%);
+  --shadow-theme: 0 4px 20px -8px color-mix(in oklab, var(--theme-tone, var(--primary)) 18%, transparent);
   --focus-break-background: oklch(0.42 0.11 155);
   --focus-done-background: oklch(0.5 0.19 25);
 }
@@ -126,7 +139,15 @@
   --qcm: oklch(0.79 0.115 160);
   --cloze: oklch(0.8 0.105 330);
   --feynman: oklch(0.8 0.09 235);
-  --shadow-surface: 0 1px 2px oklch(0 0 0 / 35%);
+  --edge-highlight: oklch(1 0 0 / 10%);
+  --edge-border: oklch(1 0 0 / 5%);
+  --reflection: oklch(1 0 0 / 3%);
+  --reflection-hover: oklch(1 0 0 / 5%);
+  --surface-fill: oklch(0.205 0.006 260 / 94%);
+  --floating-fill: oklch(0.2 0.005 260 / 86%);
+  --shadow-surface: inset 0 1px 0 var(--edge-highlight), 0 1px 2px oklch(0 0 0 / 40%), 0 8px 24px -4px oklch(0 0 0 / 30%);
+  --shadow-control: inset 0 1px 0 var(--edge-highlight), 0 1px 2px oklch(0 0 0 / 30%);
+  --shadow-floating: inset 0 1px 0 var(--edge-highlight), 0 -4px 24px oklch(0 0 0 / 25%);
 }
 
 @layer base {
@@ -146,15 +167,59 @@
 }
 
 @utility glass {
-  background: var(--popover);
+  background: var(--floating-fill);
   border: 1px solid var(--border);
+  backdrop-filter: blur(16px) saturate(115%);
+  box-shadow: var(--shadow-floating);
 }
 
 @utility surface {
-  background: var(--card);
+  background: var(--gradient-surface);
   border: 1px solid var(--border);
+  border-top-color: var(--edge-highlight);
+  border-bottom-color: var(--edge-border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-surface);
+  transition: box-shadow 180ms ease, border-color 180ms ease;
+  &:focus-within { background: var(--gradient-surface-hover); }
+}
+
+@utility floating-surface {
+  background: var(--floating-fill);
+  backdrop-filter: blur(16px) saturate(115%);
+  box-shadow: var(--shadow-floating);
+}
+
+@utility satin-control {
+  background-image: var(--gradient-satin);
+  box-shadow: var(--shadow-control);
+  border: 1px solid var(--border);
+}
+
+@utility satin-pill {
+  background-image: var(--gradient-satin);
+  box-shadow: inset 0 1px 0 var(--edge-highlight);
+}
+
+@utility themed-selected {
+  box-shadow: var(--shadow-control), var(--shadow-theme);
+  border-color: color-mix(in oklab, var(--theme-tone, var(--primary)) 30%, var(--border));
+}
+
+.tint-fiche { --theme-tone: var(--fiche); }
+.tint-flash { --theme-tone: var(--flash); }
+.tint-qcm { --theme-tone: var(--qcm); }
+.tint-cloze { --theme-tone: var(--cloze); }
+.tint-feynman { --theme-tone: var(--feynman); }
+.tint-danger { --theme-tone: var(--danger); }
+.surface {
+  background: var(--gradient-surface) padding-box, var(--gradient-edge) border-box;
+}
+@media (hover: hover) {
+  .surface:hover { background: var(--gradient-surface-hover) padding-box, var(--gradient-edge) border-box; }
+}
+@supports not (backdrop-filter: blur(1px)) {
+  .floating-surface, .glass { background: var(--popover); }
 }
 
 @utility no-scrollbar {

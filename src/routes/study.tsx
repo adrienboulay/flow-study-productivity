@@ -56,7 +56,7 @@ function Study() {
   return (
     <Page title="Révisions" subtitle="Study Hub" action={<Btn variant="danger" onClick={() => { setMode("panic"); setLessonId(""); }}><Siren className="size-4" />J-1</Btn>}>
       <StudyDashboard onPick={setLessonId} />
-      <div role="tablist" aria-label="Formats de révision" className="flex gap-2 overflow-x-auto py-1 no-scrollbar">{MODES.map((m) => <Btn role="tab" aria-selected={mode === m.v} key={m.v} variant="ghost" className={cn("h-10 shrink-0 text-xs", { fiche: "tint-fiche", flash: "tint-flash", qcm: "tint-qcm", cloze: "tint-cloze", feynman: "tint-feynman", add: "tint-muted", panic: "tint-danger" }[m.v], mode === m.v && "ring-1 ring-current")} onClick={() => { setMode(m.v); setLessonId(""); }}>{m.l}</Btn>)}</div>
+      <div role="tablist" aria-label="Formats de révision" className="flex gap-2 overflow-x-auto px-1 py-3 no-scrollbar">{MODES.map((m) => <Btn role="tab" aria-selected={mode === m.v} key={m.v} variant="ghost" className={cn("satin-control h-10 shrink-0 text-xs", { fiche: "tint-fiche", flash: "tint-flash", qcm: "tint-qcm", cloze: "tint-cloze", feynman: "tint-feynman", add: "tint-muted", panic: "tint-danger" }[m.v], mode === m.v && "themed-selected ring-1 ring-current")} onClick={() => { setMode(m.v); setLessonId(""); }}>{m.l}</Btn>)}</div>
       {mode === "panic" ? <Panic /> : mode === "add" ? <AddStudyContent onDone={(_sub, id) => { setLessonId(id); setMode("fiche"); }} />
         : !lesson ? <SubjectBrowser mode={mode} onPick={setLessonId} />
         : (
@@ -128,7 +128,7 @@ function SubjectBrowser({ mode, onPick }: { mode: Mode; onPick: (id: string) => 
         if (mode === "flash") { const rated = s.cards.filter((c) => ls.some((l) => l.id === c.lessonId) && c.lastRating != null); if (rated.length) avg = Math.round((rated.reduce((a, c) => a + (c.lastRating ?? 0), 0) / rated.length / 5) * 100); }
         const expanded = open === name;
         return (
-          <div key={name} className="surface overflow-hidden">
+          <div key={name} className={cn("surface overflow-hidden", expanded && "themed-selected", `tint-${mode}`)}>
             <button className="flex w-full items-center gap-3 p-4 text-left" onClick={() => setOpen(expanded ? null : name)} aria-expanded={expanded}>
               <SubjectBadge subject={name} />
               <span className="min-w-0 flex-1 text-xs text-muted-foreground">

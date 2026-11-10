@@ -33,7 +33,7 @@ export function Card({ title, icon, children, className, right }: { title?: stri
 const tones = { success: "tint-success", warning: "tint-warning", danger: "tint-danger", uni: "tint-uni", primary: "tint-primary", muted: "tint-muted", fiche: "tint-fiche", flash: "tint-flash", qcm: "tint-qcm", cloze: "tint-cloze", feynman: "tint-feynman" } as const;
 export type Tone = keyof typeof tones;
 export function Pill({ tone = "muted", children, className }: { tone?: Tone; children: ReactNode; className?: string }) {
-  return <span className={cn("inline-flex max-w-full items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold", tones[tone], className)}>{children}</span>;
+  return <span className={cn("satin-pill inline-flex max-w-full items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold", tones[tone], className)}>{children}</span>;
 }
 
 export function Btn({ variant = "solid", className, ...p }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "solid" | "soft" | "ghost" | "danger" }) {
@@ -43,7 +43,7 @@ export function Btn({ variant = "solid", className, ...p }: ButtonHTMLAttributes
     ghost: "text-foreground hover:bg-accent",
     danger: "tint-danger",
   }[variant];
-  return <button {...p} className={cn("inline-flex h-10 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold transition active:scale-[0.97] disabled:opacity-40", v, className)} />;
+  return <button {...p} className={cn("inline-flex h-10 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold transition active:scale-[0.98] disabled:opacity-40", variant !== "ghost" && "satin-control", v, className)} />;
 }
 
 export function Input(p: InputHTMLAttributes<HTMLInputElement>) {
@@ -57,9 +57,9 @@ export function Segmented<T extends string>({ value, options, onChange }: { valu
   return (
     <div className="flex gap-1 overflow-x-auto rounded-lg bg-muted p-1 no-scrollbar">
       {options.map((o) => (
-        <button key={o.v} onClick={() => onChange(o.v)} className={cn("flex-1 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition", value === o.v ? "bg-card text-foreground shadow-sm" : "text-muted-foreground")}>
+        <Btn key={o.v} variant="ghost" onClick={() => onChange(o.v)} aria-pressed={value === o.v} className={cn("h-auto flex-1 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition", value === o.v ? "satin-control bg-card text-foreground" : "text-muted-foreground")}>
           {o.l}
-        </button>
+        </Btn>
       ))}
     </div>
   );

@@ -30,6 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Flow architecture
+- Keep material finishes in shared CSS tokens and UI primitives; reserve backdrop blur for floating navigation/player surfaces to preserve readability and scrolling performance.
 - All app data lives in one persisted zustand store (src/lib/store.ts, localStorage, skipHydration + rehydrate in __root) — the app is local-first with no backend.
 - Each bottom-bar module is its own route file; shared UI primitives live in src/components/flow/ui.tsx.
 - Keep the HTML5 ambient player mounted in the shared root so playback survives module navigation; Web Audio and MediaSession are optional client-only enhancements.
