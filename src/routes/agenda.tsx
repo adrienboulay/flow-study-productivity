@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useRef, useState } from "react";
-import { Plus, Link2, X, Cake } from "lucide-react";
+import { Plus, Link2, X, Cake, ChevronLeft, ChevronRight } from "lucide-react";
 import { Page, Card, Btn, Input, Segmented, Pill } from "@/components/flow/ui";
 import { useFlow, uid, todayKey, fmtH, type CalEvent } from "@/lib/store";
 import { relativeDay } from "@/lib/insights";
@@ -34,12 +34,21 @@ function Agenda() {
   const [rt, setRt] = useState(true);
   const [ical, setIcal] = useState("");
   const [bday, setBday] = useState<CalEvent | null>(null);
-  const days = Array.from({ length: +view }, (_, i) => { const d = new Date(); d.setDate(d.getDate() + i); return todayKey(d); });
+  const [anchor, setAnchor] = useState(() => todayKey());
+  const days = Array.from({ length: +view }, (_, i) => { const d = new Date(`${anchor}T12:00:00`); d.setDate(d.getDate() + i); return todayKey(d); });
+  const shift = (n: number) => { const d = new Date(`${anchor}T12:00:00`); d.setDate(d.getDate() + n * +view); setAnchor(todayKey(d)); };
+  const [evDate, setEvDate] = useState("");
+  const [evStart, setEvStart] = useState("09:00");
+  const [evEnd, setEvEnd] = useState("10:00");
+  const toH = (t: string) => { const [h, m] = t.split(":").map(Number); return (h ?? 9) + (m ?? 0) / 60; };
+  const monthLabel = new Date(`${anchor}T12:00:00`).toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
 
   const add = (t = title, k = kind) => {
     if (!t.trim()) return;
-    const h = Math.max(H0, new Date().getHours() + 1);
-    s.set((st) => ({ events: [...st.events, { id: uid(), title: t, date: days[0], start: h, end: h + 1, kind: k, commute: commute || undefined, roundTrip: rt }] }));
+    const start = Math.max(0, toH(evStart)), end = Math.max(start + 0.25, toH(evEnd));
+    const date = evDate || anchor;
+    s.set((st) => ({ events: [...st.events, { id: uid(), title: t, date, start, end, kind: k, commute: commute || undefined, roundTrip: rt }] }));
+    setAnchor(date);
     setTitle("");
     setAdding(false);
   };
@@ -68,6 +77,11 @@ function Agenda() {
             <div className="flex flex-wrap gap-2">
               {(["event", "course", "birthday"] as const).map((k) => <button key={k} onClick={() => setKind(k)}><Pill tone={kind === k ? "primary" : "muted"}>{{ event: "Événement", course: "Cours", birthday: "Anniversaire" }[k]}</Pill></button>)}
             </div>
+            <div className="grid grid-cols-3 gap-2 text-xs">
+              <label className="col-span-3 space-y-1"><span className="text-muted-foreground">Date</span><Input type="date" value={evDate || anchor} onChange={(e) => setEvDate(e.target.value)} /></label>
+              <label className="space-y-1"><span className="text-muted-foreground">Début</span><Input type="time" value={evStart} onChange={(e) => setEvStart(e.target.value)} /></label>
+              <label className="space-y-1"><span className="text-muted-foreground">Fin</span><Input type="time" value={evEnd} onChange={(e) => setEvEnd(e.target.value)} /></label>
+            </div>
             <div className="flex items-center gap-2 text-sm">
               <span className="text-muted-foreground">Trajet</span>
               <Input type="number" className="w-20" value={commute} onChange={(e) => setCommute(+e.target.value)} />min
@@ -81,6 +95,13 @@ function Agenda() {
         </Card>
       )}
       <Segmented value={view} onChange={setView} options={[{ v: "1", l: "Jour" }, { v: "3", l: "3 jours" }, { v: "7", l: "Semaine" }]} />
+      <div className="flex items-center gap-2">
+        <Btn variant="soft" className="h-8 px-2" aria-label="Période précédente" onClick={() => shift(-1)}><ChevronLeft className="size-4" /></Btn>
+        <Btn variant="soft" className="h-8 text-xs" onClick={() => setAnchor(todayKey())}>Aujourd'hui</Btn>
+        <Btn variant="soft" className="h-8 px-2" aria-label="Période suivante" onClick={() => shift(1)}><ChevronRight className="size-4" /></Btn>
+        <span className="flex-1 truncate text-center text-sm font-semibold capitalize">{monthLabel}</span>
+        <Input type="date" aria-label="Aller à la date" className="h-8 w-36 text-xs" value={anchor} onChange={(e) => e.target.value && setAnchor(e.target.value)} />
+      </div>
       <div className="surface overflow-hidden">
         <div className="flex border-b">
           <div className="w-10 shrink-0" />
