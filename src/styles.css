@@ -154,7 +154,7 @@
 
 @layer base {
   * { border-color: var(--color-border); }
-  html { -webkit-tap-highlight-color: transparent; }
+  html, body { -webkit-tap-highlight-color: transparent; overscroll-behavior-x: none; }
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
