@@ -145,6 +145,7 @@ function DayCol({ date }: { date: string }) {
   const s = useFlow();
   const evs = s.events.filter((e) => e.date === date && e.kind !== "birthday");
   const colRef = useRef<HTMLDivElement>(null);
+  const [edit, setEdit] = useState<CalEvent | null>(null);
   const drag = (e: React.PointerEvent, ev: CalEvent, resize: boolean) => {
     if (e.button !== 0) return;
     e.stopPropagation();
@@ -153,14 +154,20 @@ function DayCol({ date }: { date: string }) {
     target.setPointerCapture(e.pointerId);
     const y0 = e.clientY, s0 = ev.start, e0 = ev.end;
     let proposed = { ...ev };
+    const x0 = e.clientX;
+    let hold: ReturnType<typeof setTimeout> | undefined = resize ? undefined : setTimeout(() => {
+      cleanup(); s.set((st) => ({ events: st.events.map((x) => x.id === ev.id ? ev : x) })); navigator.vibrate?.(15); setEdit(ev);
+    }, 1000);
     const move = (m: PointerEvent) => {
+      if (hold && Math.hypot(m.clientX - x0, m.clientY - y0) < 6) return;
+      if (hold) { clearTimeout(hold); hold = undefined; }
       const dh = Math.round(((m.clientY - y0) / PX) * 4) / 4;
       const day = document.elementFromPoint(m.clientX, m.clientY)?.closest<HTMLElement>("[data-calendar-date]")?.dataset['calendarDate'];
       const start = Math.max(H0, Math.min(H1 - (e0 - s0), s0 + dh));
       proposed = resize ? { ...ev, end: Math.min(H1, Math.max(s0 + 0.25, e0 + dh)) } : { ...ev, date: day ?? proposed.date, start, end: start + (e0 - s0) };
       s.set((st) => ({ events: st.events.map((x) => x.id === ev.id ? proposed : x) }));
     };
-    const cleanup = () => { window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", cancel); if (target.hasPointerCapture(e.pointerId)) target.releasePointerCapture(e.pointerId); };
+    const cleanup = () => { if (hold) clearTimeout(hold); hold = undefined; window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", cancel); if (target.hasPointerCapture(e.pointerId)) target.releasePointerCapture(e.pointerId); };
     const up = () => { cleanup(); };
     const cancel = () => { s.set((st) => ({ events: st.events.map((x) => x.id === ev.id ? ev : x) })); cleanup(); };
     window.addEventListener("pointermove", move); window.addEventListener("pointerup", up);
@@ -186,6 +193,39 @@ function DayCol({ date }: { date: string }) {
           </div>
         </div>
       ))}
+      {edit && <EditEvent ev={edit} onClose={() => setEdit(null)} />}
+    </div>
+  );
+}
+
+const hhmm = (h: number) => `${String(Math.floor(h)).padStart(2, "0")}:${String(Math.round((h % 1) * 60)).padStart(2, "0")}`;
+function EditEvent({ ev, onClose }: { ev: CalEvent; onClose: () => void }) {
+  const s = useFlow();
+  const [d, setD] = useState({ title: ev.title, date: ev.date, start: hhmm(ev.start), end: hhmm(ev.end), kind: ev.kind, commute: ev.commute ?? 0, roundTrip: ev.roundTrip ?? true });
+  const toH = (t: string) => { const [h, m] = t.split(":").map(Number); return (h ?? 0) + (m ?? 0) / 60; };
+  const save = () => {
+    const start = toH(d.start); const end = Math.max(start + 0.25, toH(d.end));
+    s.set((st) => ({ events: st.events.map((x) => x.id === ev.id ? { ...x, title: d.title.trim() || x.title, date: d.date, start, end, kind: d.kind, commute: d.commute, roundTrip: d.roundTrip } : x) }));
+    onClose();
+  };
+  return (
+    <div className="fixed inset-0 z-50 grid place-items-end bg-background/70 p-3 sm:place-items-center" onPointerDown={(e) => { e.stopPropagation(); if (e.target === e.currentTarget) onClose(); }}>
+      <div role="dialog" aria-label="Modifier l'événement" className="surface w-full max-w-md space-y-3 p-4 text-sm">
+        <div className="flex items-center justify-between"><h2 className="font-display text-base font-semibold">Modifier l'événement</h2><Btn variant="ghost" aria-label="Fermer" onClick={onClose}><X className="size-4" /></Btn></div>
+        <Input aria-label="Titre" value={d.title} onChange={(e) => setD({ ...d, title: e.target.value })} />
+        <div className="grid grid-cols-3 gap-2">
+          <label className="col-span-3 space-y-1"><span className="text-muted-foreground">Date</span><Input type="date" value={d.date} onChange={(e) => setD({ ...d, date: e.target.value })} /></label>
+          <label className="space-y-1"><span className="text-muted-foreground">Début</span><Input type="time" value={d.start} onChange={(e) => setD({ ...d, start: e.target.value })} /></label>
+          <label className="space-y-1"><span className="text-muted-foreground">Fin</span><Input type="time" value={d.end} onChange={(e) => setD({ ...d, end: e.target.value })} /></label>
+          <label className="space-y-1"><span className="text-muted-foreground">Trajet (min)</span><Input type="number" min={0} value={d.commute} onChange={(e) => setD({ ...d, commute: +e.target.value || 0 })} /></label>
+        </div>
+        <select aria-label="Type" value={d.kind} onChange={(e) => setD({ ...d, kind: e.target.value as CalEvent["kind"] })} className="h-10 w-full rounded-lg bg-muted px-3"><option value="course">Cours</option><option value="campus">Campus</option><option value="event">Événement</option><option value="birthday">Anniversaire</option></select>
+        <label className="flex items-center gap-2"><input type="checkbox" className="accent-primary" checked={d.roundTrip} onChange={(e) => setD({ ...d, roundTrip: e.target.checked })} />Trajet aller-retour</label>
+        <div className="grid grid-cols-2 gap-2">
+          <Btn variant="soft" onClick={() => { s.set((st) => ({ events: st.events.filter((x) => x.id !== ev.id) })); onClose(); }}>Supprimer</Btn>
+          <Btn onClick={save}>Enregistrer</Btn>
+        </div>
+      </div>
     </div>
   );
 }
