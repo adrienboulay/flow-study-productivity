@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { Siren, Share, Shuffle, ArrowLeft, ChevronDown, ChevronRight, BookOpen, Loader, GraduationCap } from "lucide-react";
+import { Siren, Share, Shuffle, ArrowLeft, ChevronDown, ChevronRight, BookOpen, Loader, GraduationCap, Plus } from "lucide-react";
 import { Page, Card, Btn, Textarea, Pill, Empty, share } from "@/components/flow/ui";
 import { useFlow, todayKey, similarity, type Card as FCard, type Lesson, type Qcm } from "@/lib/store";
 import { AddStudyContent } from "@/components/flow/AddStudyContent";
