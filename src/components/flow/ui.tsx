@@ -106,5 +106,7 @@ function PageIcon() {
   const meta = Object.values(TAB_META).find((m) => (m.to === "/" ? pathname === "/" : pathname.startsWith(m.to)));
   if (!meta) return null;
   const { Icon } = meta;
-  return <Icon aria-hidden className="size-9 text-primary/80" strokeWidth={1.6} />;
+  const key = pathname.split("/")[1] ?? "";
+  const tone = ({ agenda: "text-warning", study: "text-fiche", notes: "text-fiche", tasks: "text-success", habits: "text-success", sounds: "text-muted-foreground", settings: "text-muted-foreground" } as Record<string, string>)[key] ?? "text-primary";
+  return <Icon aria-hidden className={cn("size-9 opacity-90", tone)} strokeWidth={1.6} />;
 }
