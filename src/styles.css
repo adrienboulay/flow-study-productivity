@@ -145,7 +145,7 @@
   --edge-border: oklch(1 0 0 / 5%);
   --reflection: oklch(1 0 0 / 3%);
   --reflection-hover: oklch(1 0 0 / 5%);
-  --surface-fill: oklch(0.205 0.006 260 / 94%);
+  --surface-fill: oklch(0.205 0.006 260 / 72%);
   --floating-fill: oklch(0.2 0.005 260 / 86%);
   --shadow-surface: inset 0 1px 0 var(--edge-highlight), 0 1px 2px oklch(0 0 0 / 40%), 0 8px 24px -4px oklch(0 0 0 / 30%);
   --shadow-control: inset 0 1px 0 var(--edge-highlight), 0 1px 2px oklch(0 0 0 / 30%);
@@ -287,10 +287,11 @@
 .app-aura {
   --aura-a: oklch(0.55 0.16 262);
   --aura-b: oklch(0.5 0.16 290);
-  position: fixed; inset: 0 0 auto 0; height: 70vh; z-index: -1; pointer-events: none;
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
   background:
-    radial-gradient(60% 55% at 15% 0%, color-mix(in oklab, var(--aura-a) 30%, transparent), transparent 70%),
-    radial-gradient(55% 50% at 90% 5%, color-mix(in oklab, var(--aura-b) 22%, transparent), transparent 70%);
+    radial-gradient(90% 70% at 10% 0%, color-mix(in oklab, var(--aura-a) 42%, transparent), transparent 75%),
+    radial-gradient(80% 65% at 95% 15%, color-mix(in oklab, var(--aura-b) 32%, transparent), transparent 75%),
+    radial-gradient(90% 60% at 50% 105%, color-mix(in oklab, var(--aura-a) 18%, transparent), transparent 70%);
   transition: background 0.8s ease;
 }
 .app-aura[data-tone="agenda"] { --aura-a: oklch(0.7 0.13 70); --aura-b: oklch(0.6 0.13 40); }
