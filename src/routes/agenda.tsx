@@ -84,7 +84,7 @@ function Agenda() {
             </div>
             <div className="flex items-center gap-2 text-sm">
               <span className="text-muted-foreground">Trajet</span>
-              <Input type="number" className="w-20" value={commute} onChange={(e) => setCommute(+e.target.value)} />min
+              <Input type="number" min={0} inputMode="numeric" placeholder="0" className="w-20" value={commute || ""} onChange={(e) => setCommute(Math.max(0, +e.target.value || 0))} />min
               <label className="ml-auto flex items-center gap-2"><input type="checkbox" checked={rt} onChange={(e) => setRt(e.target.checked)} className="accent-primary" />Aller-retour</label>
             </div>
             <Btn className="w-full" onClick={() => add()}><Plus className="size-4" />Ajouter</Btn>
@@ -178,7 +178,8 @@ function DayCol({ date }: { date: string }) {
       {Array.from({ length: H1 - H0 }, (_, i) => <div key={i} style={{ top: i * PX }} className="absolute inset-x-0 border-t border-border/50" />)}
       {evs.map((ev) => (
         <div key={ev.id}>
-          {ev.commute ? <div className="absolute inset-x-1 rounded-md border border-dashed" style={{ top: (ev.start - H0 - ev.commute / 60) * PX, height: (ev.commute / 60) * PX }} /> : null}
+          {ev.commute ? <div aria-label="Trajet aller" className="pointer-events-none absolute inset-x-1 overflow-hidden rounded-md border border-dashed border-warning/60 bg-warning/15 px-1 text-[9px] font-medium text-warning" style={{ top: (ev.start - H0 - ev.commute / 60) * PX, height: (ev.commute / 60) * PX }}>Aller · {ev.commute} min</div> : null}
+          {ev.commute && ev.roundTrip ? <div aria-label="Trajet retour" className="pointer-events-none absolute inset-x-1 overflow-hidden rounded-md border border-dashed border-warning/60 bg-warning/15 px-1 text-[9px] font-medium text-warning" style={{ top: (ev.end - H0) * PX, height: (ev.commute / 60) * PX }}>Retour · {ev.commute} min</div> : null}
           <div onPointerDown={(e) => drag(e, ev, false)} onDoubleClick={() => s.set((st) => ({ events: st.events.filter((x) => x.id !== ev.id) }))}
             className={cn("group absolute inset-x-1 touch-none select-none overflow-hidden rounded-md px-1.5 py-1 text-[11px] font-semibold", kindStyle[ev.kind])}
             style={{ top: (ev.start - H0) * PX, height: (ev.end - ev.start) * PX }}>
@@ -205,7 +206,7 @@ function EditEvent({ ev, onClose }: { ev: CalEvent; onClose: () => void }) {
   const toH = (t: string) => { const [h, m] = t.split(":").map(Number); return (h ?? 0) + (m ?? 0) / 60; };
   const save = () => {
     const start = toH(d.start); const end = Math.max(start + 0.25, toH(d.end));
-    s.set((st) => ({ events: st.events.map((x) => x.id === ev.id ? { ...x, title: d.title.trim() || x.title, date: d.date, start, end, kind: d.kind, commute: d.commute, roundTrip: d.roundTrip } : x) }));
+    s.set((st) => ({ events: st.events.map((x) => x.id === ev.id ? { ...x, title: d.title.trim() || x.title, date: d.date, start, end, kind: d.kind, commute: d.commute || undefined, roundTrip: d.roundTrip } : x) }));
     onClose();
   };
   return (
@@ -217,7 +218,7 @@ function EditEvent({ ev, onClose }: { ev: CalEvent; onClose: () => void }) {
           <label className="col-span-3 space-y-1"><span className="text-muted-foreground">Date</span><Input type="date" value={d.date} onChange={(e) => setD({ ...d, date: e.target.value })} /></label>
           <label className="space-y-1"><span className="text-muted-foreground">Début</span><Input type="time" value={d.start} onChange={(e) => setD({ ...d, start: e.target.value })} /></label>
           <label className="space-y-1"><span className="text-muted-foreground">Fin</span><Input type="time" value={d.end} onChange={(e) => setD({ ...d, end: e.target.value })} /></label>
-          <label className="space-y-1"><span className="text-muted-foreground">Trajet (min)</span><Input type="number" min={0} value={d.commute} onChange={(e) => setD({ ...d, commute: +e.target.value || 0 })} /></label>
+          <label className="space-y-1"><span className="text-muted-foreground">Trajet (min)</span><Input type="number" min={0} inputMode="numeric" placeholder="0" value={d.commute || ""} onChange={(e) => setD({ ...d, commute: Math.max(0, +e.target.value || 0) })} /></label>
         </div>
         <select aria-label="Type" value={d.kind} onChange={(e) => setD({ ...d, kind: e.target.value as CalEvent["kind"] })} className="h-10 w-full rounded-lg bg-muted px-3"><option value="course">Cours</option><option value="campus">Campus</option><option value="event">Événement</option><option value="birthday">Anniversaire</option></select>
         <label className="flex items-center gap-2"><input type="checkbox" className="accent-primary" checked={d.roundTrip} onChange={(e) => setD({ ...d, roundTrip: e.target.checked })} />Trajet aller-retour</label>
