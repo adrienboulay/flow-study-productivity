@@ -289,8 +289,8 @@
   --aura-b: oklch(0.5 0.16 290);
   position: fixed; inset: 0 0 auto 0; height: 70vh; z-index: -1; pointer-events: none;
   background:
-    radial-gradient(60% 55% at 15% 0%, color-mix(in oklab, var(--aura-a) 22%, transparent), transparent 70%),
-    radial-gradient(55% 50% at 90% 5%, color-mix(in oklab, var(--aura-b) 16%, transparent), transparent 70%);
+    radial-gradient(60% 55% at 15% 0%, color-mix(in oklab, var(--aura-a) 30%, transparent), transparent 70%),
+    radial-gradient(55% 50% at 90% 5%, color-mix(in oklab, var(--aura-b) 22%, transparent), transparent 70%);
   transition: background 0.8s ease;
 }
 .app-aura[data-tone="agenda"] { --aura-a: oklch(0.7 0.13 70); --aura-b: oklch(0.6 0.13 40); }
