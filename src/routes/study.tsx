@@ -27,7 +27,7 @@ export const Route = createFileRoute("/study")({
 type Mode = "fiche" | "flash" | "qcm" | "cloze" | "feynman" | "add" | "panic";
 const MODES: { v: Mode; l: string }[] = [
   { v: "fiche", l: "Fiches" }, { v: "flash", l: "Flashcards" }, { v: "qcm", l: "QCM" },
-  { v: "cloze", l: "Texte à trous" }, { v: "feynman", l: "Feynman" }, { v: "add", l: "＋ Ajouter" },
+  { v: "cloze", l: "Texte à trous" }, { v: "feynman", l: "Feynman" },
 ];
 const shuffle = <T,>(a: T[]) => [...a].sort(() => Math.random() - 0.5);
 
@@ -54,7 +54,7 @@ function Study() {
   const setClozePct = (pct: number) => { if (lessonId) s.set((st) => ({ lessons: st.lessons.map((l) => l.id === lessonId ? { ...l, clozePct: pct } : l) })); };
 
   return (
-    <Page title="Révisions" subtitle="Study Hub" action={<Btn variant="danger" onClick={() => { setMode("panic"); setLessonId(""); }}><Siren className="size-4" />J-1</Btn>}>
+    <Page title="Révisions" subtitle="Study Hub" action={<div className="flex gap-2"><Btn aria-label="Ajouter une leçon" onClick={() => { setMode("add"); setLessonId(""); }}><Plus className="size-4" /></Btn><Btn variant="danger" onClick={() => { setMode("panic"); setLessonId(""); }}><Siren className="size-4" />J-1</Btn></div>}>
       <StudyDashboard onPick={setLessonId} />
       <div role="tablist" aria-label="Formats de révision" className="flex gap-2 overflow-x-auto px-1 py-3 no-scrollbar">{MODES.map((m) => <Btn role="tab" aria-selected={mode === m.v} key={m.v} variant="ghost" className={cn("satin-control h-10 shrink-0 text-xs", { fiche: "tint-fiche", flash: "tint-flash", qcm: "tint-qcm", cloze: "tint-cloze", feynman: "tint-feynman", add: "tint-muted", panic: "tint-danger" }[m.v], mode === m.v && "themed-selected ring-1 ring-current")} onClick={() => { setMode(m.v); setLessonId(""); }}>{m.l}</Btn>)}</div>
       {mode === "panic" ? <Panic /> : mode === "add" ? <AddStudyContent onDone={(_sub, id) => { setLessonId(id); setMode("fiche"); }} />
@@ -118,7 +118,7 @@ function SubjectBrowser({ mode, onPick }: { mode: Mode; onPick: (id: string) => 
   const groups = s.subjects
     .map((name) => ({ name, lessons: lessons.filter((l) => l.subject === name) }))
     .filter((g) => g.lessons.length);
-  if (!groups.length) return <Empty>Aucun contenu pour cette méthode. Ajoutez-en via « ＋ Ajouter ».</Empty>;
+  if (!groups.length) return <Empty>Aucun contenu pour cette méthode. Ajoutez-en avec le bouton + en haut.</Empty>;
   return (
     <div className="space-y-2">
       {groups.map(({ name, lessons: ls }) => {
