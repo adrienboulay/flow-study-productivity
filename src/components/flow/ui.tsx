@@ -1,3 +1,5 @@
+import { useLocation } from "@tanstack/react-router";
+import { TAB_META } from "@/components/flow/TabBar";
 import type { ReactNode, ButtonHTMLAttributes, InputHTMLAttributes, TextareaHTMLAttributes } from "react";
 import { cn } from "@/lib/utils";
 
@@ -9,7 +11,10 @@ export function Page({ title, subtitle, action, children }: { title: string; sub
           {subtitle && <p className="eyebrow mb-1">{subtitle}</p>}
            <h1 className="break-words font-display text-3xl font-bold tracking-tight">{title}</h1>
         </div>
-        {action}
+        <div className="flex items-center gap-3">
+          <PageIcon />
+          {action}
+        </div>
       </header>
       <div className="space-y-4">{children}</div>
     </div>
@@ -94,4 +99,12 @@ export function download(name: string, text: string, type = "application/json") 
 export async function share(title: string, text: string) {
   if (navigator.share) { try { await navigator.share({ title, text }); return; } catch { return; } }
   await navigator.clipboard.writeText(text); alert("Copié dans le presse-papiers");
+}
+
+function PageIcon() {
+  const { pathname } = useLocation();
+  const meta = Object.values(TAB_META).find((m) => (m.to === "/" ? pathname === "/" : pathname.startsWith(m.to)));
+  if (!meta) return null;
+  const { Icon } = meta;
+  return <Icon aria-hidden className="size-9 text-primary/80" strokeWidth={1.6} />;
 }
