@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { ChevronUp, ChevronDown, Moon, Sun, Download, Upload, Trash2, Plus, Webhook, Train } from "lucide-react";
+import { ChevronUp, ChevronDown, Moon, Sun, Download, Upload, Trash2, Plus, Webhook, Train, Zap } from "lucide-react";
 import { Page, Card, Btn, Input, download, useReorder } from "@/components/flow/ui";
 import { TAB_META } from "@/components/flow/TabBar";
 import { useFlow, uid, todayKey } from "@/lib/store";
@@ -39,6 +39,7 @@ function Settings() {
   const { action, text } = Route.useSearch();
   const [sub, setSub] = useState(""); const [quote, setQuote] = useState("");
   const [line, setLine] = useState("");
+  const [scT, setScT] = useState(""); const [scS, setScS] = useState("");
   const moveTab = useReorder(s.tabOrder, (tabOrder) => s.set({ tabOrder }));
   const moveW = useReorder(s.widgets, (widgets) => s.set({ widgets }));
   const moveS = useReorder(s.subjects, (subjects) => s.set({ subjects }));
@@ -93,6 +94,12 @@ function Settings() {
       <Card title="Matières du semestre">
         {s.subjects.map((x, i) => <Row key={x} i={i} n={s.subjects.length} move={moveS}><span className="flex items-center justify-between"><SubjectBadge subject={x} /><button aria-label="Supprimer" onClick={() => s.set((st) => ({ subjects: st.subjects.filter((y) => y !== x) }))}><Trash2 className="size-3.5 text-muted-foreground" /></button></span></Row>)}
         <div className="mt-2 flex gap-2"><Input placeholder="Nouvelle matière" value={sub} onChange={(e) => setSub(e.target.value)} /><Btn aria-label="Ajouter" onClick={() => { if (sub.trim()) s.set((st) => ({ subjects: [...st.subjects, sub.trim()] })); setSub(""); }}><Plus className="size-4" /></Btn></div>
+      </Card>
+      <Card title="Raccourcis de tâches" icon={<Zap className="size-4" />}>
+        {(s.taskShortcuts ?? []).map((sc) => <div key={sc.id} className="flex items-center justify-between gap-2 border-b py-2 text-sm last:border-0"><span className="flex items-center gap-2">{sc.title}{sc.subject && <SubjectBadge subject={sc.subject} />}</span><button aria-label={`Supprimer ${sc.title}`} onClick={() => s.set((st) => ({ taskShortcuts: st.taskShortcuts.filter((x) => x.id !== sc.id) }))}><Trash2 className="size-3.5 text-muted-foreground" /></button></div>)}
+        <div className="mt-2 flex gap-2"><Input placeholder="Intitulé du raccourci" value={scT} onChange={(e) => setScT(e.target.value)} /><Btn aria-label="Ajouter un raccourci" disabled={!scT.trim()} onClick={() => { const t = scT.trim(); if (t) s.set((st) => ({ taskShortcuts: [...(st.taskShortcuts ?? []), { id: uid(), title: t, ...(scS ? { subject: scS } : {}) }] })); setScT(""); setScS(""); }}><Plus className="size-4" /></Btn></div>
+        <select aria-label="Matière du raccourci" value={scS} onChange={(e) => setScS(e.target.value)} className="mt-2 h-10 w-full rounded-lg bg-muted px-3 text-sm"><option value="">Matière (optionnelle)</option>{s.subjects.map((x) => <option key={x}>{x}</option>)}</select>
+        <p className="mt-2 text-xs text-muted-foreground">Ils apparaissent sous le bloc d'ajout des Tâches.</p>
       </Card>
       <Card title="Mes lignes RATP · Dauphine" icon={<Train className="size-4" />}>
         <div className="flex flex-wrap gap-2">{s.ratpLines.map((l) => <span key={l} className="inline-flex items-center gap-2 rounded-lg bg-secondary px-3 py-2 text-sm">{l}<Btn variant="ghost" className="h-6 px-1" aria-label={`Supprimer ${l}`} onClick={() => s.set({ ratpLines: s.ratpLines.filter((x) => x !== l) })}><Trash2 className="size-3" /></Btn></span>)}</div>
