@@ -209,8 +209,8 @@ function EditEvent({ ev, onClose }: { ev: CalEvent; onClose: () => void }) {
     onClose();
   };
   return (
-    <div className="fixed inset-0 z-50 grid place-items-end bg-background/70 p-3 sm:place-items-center" onPointerDown={(e) => { e.stopPropagation(); if (e.target === e.currentTarget) onClose(); }}>
-      <div role="dialog" aria-label="Modifier l'événement" className="surface w-full max-w-md space-y-3 p-4 text-sm">
+    <div className="fixed inset-0 z-[100] grid place-items-end overflow-y-auto bg-background/70 p-3 pb-[calc(env(safe-area-inset-bottom)+5.5rem)] sm:place-items-center" onPointerDown={(e) => { e.stopPropagation(); if (e.target === e.currentTarget) onClose(); }}>
+      <div role="dialog" aria-label="Modifier l'événement" className="surface max-h-full w-full max-w-md space-y-3 overflow-y-auto p-4 text-sm">
         <div className="flex items-center justify-between"><h2 className="font-display text-base font-semibold">Modifier l'événement</h2><Btn variant="ghost" aria-label="Fermer" onClick={onClose}><X className="size-4" /></Btn></div>
         <Input aria-label="Titre" value={d.title} onChange={(e) => setD({ ...d, title: e.target.value })} />
         <div className="grid grid-cols-3 gap-2">
