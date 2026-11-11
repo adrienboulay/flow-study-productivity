@@ -145,7 +145,7 @@
   --edge-border: oklch(1 0 0 / 5%);
   --reflection: oklch(1 0 0 / 3%);
   --reflection-hover: oklch(1 0 0 / 5%);
-  --surface-fill: oklch(0.205 0.006 260 / 94%);
+  --surface-fill: oklch(0.205 0.006 260 / 72%);
   --floating-fill: oklch(0.2 0.005 260 / 86%);
   --shadow-surface: inset 0 1px 0 var(--edge-highlight), 0 1px 2px oklch(0 0 0 / 40%), 0 8px 24px -4px oklch(0 0 0 / 30%);
   --shadow-control: inset 0 1px 0 var(--edge-highlight), 0 1px 2px oklch(0 0 0 / 30%);
