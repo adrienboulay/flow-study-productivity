@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from "@tanstack/react-router";
 import { useFlow } from "@/lib/store";
 import { TAB_META } from "@/components/flow/TabBar";
 
-const EDGE = 28;
+const EDGE = 40;
 const MIN_DX = 60;
 
 /** Swipe from the left/right screen edge to move to the previous/next tab. */
