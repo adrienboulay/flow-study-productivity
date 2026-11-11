@@ -16,6 +16,7 @@ import { useFlow } from "@/lib/store";
 import { AmbientPlayer } from "@/components/flow/AmbientPlayer";
 import { TabBar } from "@/components/flow/TabBar";
 import { FocusClock } from "@/components/flow/FocusClock";
+import { BackgroundAura } from "@/components/flow/BackgroundAura";
 
 function NotFoundComponent() {
   return (
@@ -111,7 +112,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <div className="min-h-screen">
-        {ready ? <><Outlet /><AmbientPlayer /><FocusClock /></> : <div className="min-h-screen" />}
+        {ready ? <><BackgroundAura /><Outlet /><AmbientPlayer /><FocusClock /></> : <div className="min-h-screen" />}
       </div>
       <TabBar />
     </QueryClientProvider>
