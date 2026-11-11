@@ -38,6 +38,7 @@ interface State {
   qcms: Qcm[];
   journal: Journal[];
   ratpLines: string[];
+  taskShortcuts: { id: string; title: string; subject?: string }[];
   focusLink: { kind: "task" | "event"; id: string } | null;
   audio: { track: number; volume: number };
   timer: FocusTimer;
@@ -75,6 +76,7 @@ export const useFlow = create<State>()(
       qcms: [{ id: uid(), lessonId: "l1", q: "Si |e| = 0,4, la demande est…", choices: ["Élastique", "Inélastique", "Unitaire"], answer: 1, explain: "|e| < 1 : la quantité réagit moins que proportionnellement au prix." }],
       journal: [],
       ratpLines: [],
+      taskShortcuts: [{ id: "ts1", title: "Relire le cours" }, { id: "ts2", title: "Faire les exercices" }],
       focusLink: null,
       audio: { track: 0, volume: 0.6 },
       timer: initialTimer(),

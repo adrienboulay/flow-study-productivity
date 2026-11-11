@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { Plus, Star, Trash2 } from "lucide-react";
+import { Plus, Star, Trash2, Zap } from "lucide-react";
 import { Page, Card, Btn, Input, Pill, Empty, type Tone } from "@/components/flow/ui";
 import { useFlow, uid, todayKey, type Task, type TaskStatus } from "@/lib/store";
 import { SubjectBadge } from "@/components/flow/StudyInsights";
@@ -56,6 +56,13 @@ function Tasks() {
           <label className="text-xs font-medium text-muted-foreground">Matière <span className="text-danger">*</span><select aria-label="Matière de la tâche" required value={subject} onChange={(e) => setSubject(e.target.value)} className="mt-1 h-11 w-full rounded-xl bg-muted px-3 text-sm text-foreground"><option value="">Choisir une matière</option>{s.subjects.map((x) => <option key={x}>{x}</option>)}</select></label>
           <label className="text-xs font-medium text-muted-foreground">Échéance<Input aria-label="Échéance" type="date" className="mt-1" value={due} onChange={(e) => setDue(e.target.value)} /></label>
         </div>
+        {(s.taskShortcuts ?? []).length > 0 && (
+          <div className="mt-3 flex flex-wrap gap-1.5">
+            {(s.taskShortcuts ?? []).map((sc) => (
+              <Btn key={sc.id} variant="soft" className="h-8 px-2.5 text-xs" onClick={() => { setTitle(sc.title); if (sc.subject) setSubject(sc.subject); }}><Zap className="size-3" />{sc.title}</Btn>
+            ))}
+          </div>
+        )}
       </Card>
       <div className="space-y-2">
         {sorted.length === 0 && <Empty>Aucune tâche.</Empty>}
