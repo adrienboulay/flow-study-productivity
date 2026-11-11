@@ -282,3 +282,18 @@
 
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .animate-rise { animation: rise 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+/* Ambient aura: top spotlight tinted per module (hidden on Focus) */
+.app-aura {
+  --aura-a: oklch(0.55 0.16 262);
+  --aura-b: oklch(0.5 0.16 290);
+  position: fixed; inset: 0 0 auto 0; height: 70vh; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(60% 55% at 15% 0%, color-mix(in oklab, var(--aura-a) 22%, transparent), transparent 70%),
+    radial-gradient(55% 50% at 90% 5%, color-mix(in oklab, var(--aura-b) 16%, transparent), transparent 70%);
+  transition: background 0.8s ease;
+}
+.app-aura[data-tone="agenda"] { --aura-a: oklch(0.7 0.13 70); --aura-b: oklch(0.6 0.13 40); }
+.app-aura[data-tone="study"] { --aura-a: oklch(0.55 0.15 300); --aura-b: oklch(0.5 0.13 330); }
+.app-aura[data-tone="growth"] { --aura-a: oklch(0.6 0.13 160); --aura-b: oklch(0.55 0.1 190); }
+.app-aura[data-tone="neutral"] { --aura-a: oklch(0.55 0.03 260); --aura-b: oklch(0.5 0.02 240); }
