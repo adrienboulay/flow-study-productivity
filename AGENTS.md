@@ -38,4 +38,5 @@ use the editor.
 - Shared dictation owns recognition lifecycle and replacement-style interim transcripts to avoid duplicated streaming text and permit immediate keyboard interruption.
 - Store timer deadlines and paused seconds globally; the root FocusClock advances elapsed cycles from their original deadlines so navigation and suspended tabs cannot reset timing.
 - Parse pasted study content locally into editable drafts; require an explicit preview before batch saves, reject ambiguous QCM answers until corrected, and launch the saved format directly from the format-first creation flow.
+- Keep QCM sessions in the shared Quiz component with a finite shuffled queue and recorded answers; shuffle only unanswered cards and persist lesson scores only at completion to avoid repeated questions and partial results.
 - Calendar pointer gestures resolve destination columns by screen coordinates; commit date/time changes through the shared store for touch and mouse parity.
