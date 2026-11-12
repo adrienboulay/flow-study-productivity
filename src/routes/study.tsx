@@ -55,9 +55,9 @@ function Study() {
 
   return (
     <Page title="Révisions" subtitle="Study Hub" action={<div className="flex gap-2"><Btn aria-label="Ajouter une leçon" onClick={() => { setMode("add"); setLessonId(""); }}><Plus className="size-4" /></Btn><Btn variant="danger" onClick={() => { setMode("panic"); setLessonId(""); }}><Siren className="size-4" />J-1</Btn></div>}>
-      <StudyDashboard onPick={setLessonId} />
-      <div role="tablist" aria-label="Formats de révision" className="flex gap-2 overflow-x-auto px-1 py-3 no-scrollbar">{MODES.map((m) => <Btn role="tab" aria-selected={mode === m.v} key={m.v} variant="ghost" className={cn("satin-control h-10 shrink-0 text-xs", { fiche: "tint-fiche", flash: "tint-flash", qcm: "tint-qcm", cloze: "tint-cloze", feynman: "tint-feynman", add: "tint-muted", panic: "tint-danger" }[m.v], mode === m.v && "themed-selected ring-1 ring-current")} onClick={() => { setMode(m.v); setLessonId(""); }}>{m.l}</Btn>)}</div>
-      {mode === "panic" ? <Panic /> : mode === "add" ? <AddStudyContent onDone={(_sub, id) => { setLessonId(id); setMode("fiche"); }} />
+      {mode !== "add" && <><StudyDashboard onPick={setLessonId} />
+      <div role="tablist" aria-label="Formats de révision" className="flex gap-2 overflow-x-auto px-1 py-3 no-scrollbar">{MODES.map((m) => <Btn role="tab" aria-selected={mode === m.v} key={m.v} variant="ghost" className={cn("satin-control h-10 shrink-0 text-xs", { fiche: "tint-fiche", flash: "tint-flash", qcm: "tint-qcm", cloze: "tint-cloze", feynman: "tint-feynman", add: "tint-muted", panic: "tint-danger" }[m.v], mode === m.v && "themed-selected ring-1 ring-current")} onClick={() => { setMode(m.v); setLessonId(""); }}>{m.l}</Btn>)}</div></>}
+      {mode === "panic" ? <Panic /> : mode === "add" ? <AddStudyContent onCancel={() => setMode("fiche")} onDone={(_sub, id, format) => { setLessonId(id); setMode(format); }} />
         : !lesson ? <SubjectBrowser mode={mode} onPick={setLessonId} />
         : (
           <>
