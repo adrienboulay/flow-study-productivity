@@ -37,5 +37,5 @@ use the editor.
 - Keep calendar-day insights in the browser-safe insights module and optional lesson format/review fields in the existing persisted store to preserve older local data.
 - Shared dictation owns recognition lifecycle and replacement-style interim transcripts to avoid duplicated streaming text and permit immediate keyboard interruption.
 - Store timer deadlines and paused seconds globally; the root FocusClock advances elapsed cycles from their original deadlines so navigation and suspended tabs cannot reset timing.
-- Parse pasted study content locally in a browser-safe module and require a preview before batch saves; reject ambiguous QCM answers instead of guessing.
+- Parse pasted study content locally into editable drafts; require an explicit preview before batch saves, reject ambiguous QCM answers until corrected, and launch the saved format directly from the format-first creation flow.
 - Calendar pointer gestures resolve destination columns by screen coordinates; commit date/time changes through the shared store for touch and mouse parity.

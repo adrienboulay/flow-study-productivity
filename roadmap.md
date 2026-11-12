@@ -1,4 +1,5 @@
 # Flow refinements
+- [x] Refonte ajout de leçons : format en premier, collage structuré, analyse multiformat, aperçu modifiable, enregistrement et révision directe ; tests et parcours cinq formats, conservation après rechargement et affichage mobile vérifiés.
 - [x] Finitions studio : ombres multicouches, reflets d’arête et au survol, contours nuancés, boutons/pastilles satinés, navigation et mini-lecteur dépolis, accents thématiques sélectionnés.
 - [x] Rich OLED/glass tokens and semantic format/subject colors.
 - [x] Modular two-step study creation and recent review/exam summary.
