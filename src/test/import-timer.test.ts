@@ -1,10 +1,27 @@
 import { describe, expect, it } from "vitest";
-import { parseStudyImport } from "@/lib/study-import";
+import { isValidStudyQuestion, parseStudyImport } from "@/lib/study-import";
 import { advanceTimer, initialTimer, timerSeconds, toggleTimer } from "@/lib/focus-timer";
 import { useFlow } from "@/lib/store";
 import { relativeDay } from "@/lib/insights";
 
 describe("Bulk study import", () => {
+  it("recognizes checkbox and starred correct proposals with multiline explanations", () => {
+    const r = parseStudyImport("Question 1 : Capitale ?\n[ ] A) Lyon\n[x] B) Paris\nJustification: France\nCapitale française.\nQuestion 2 : 2 + 2 ?\nA. Trois\n*B) Quatre\nNote: Addition", "qcm");
+    expect(r.items.map((q) => [q.answer, q.explanation])).toEqual([[1, "France\nCapitale française."], [1, "Addition"]]);
+  });
+  it("distinguishes numbered proposals from explicit question headings", () => {
+    expect(parseStudyImport("Question 1: 2 + 2 ?\n1. Trois\n2. Quatre\nREPONSE: 2\nQuestion 2: Capitale ?\n1. Paris\n2. Lyon\nREPONSE: 1", "qcm").items.map((q) => [q.question, q.choices, q.answer])).toEqual([["2 + 2 ?", ["Trois", "Quatre"], 1], ["Capitale ?", ["Paris", "Lyon"], 0]]);
+  });
+  it("recognizes bullet choices with an explicit letter answer", () => {
+    expect(parseStudyImport("Q: Capitale ?\n- Lyon\n- Paris\nR: B", "qcm").items[0]).toMatchObject({ choices: ["Lyon", "Paris"], answer: 1 });
+  });
+  it("keeps conflicting or missing answers editable without guessing", () => {
+    const r = parseStudyImport("Q: Conflit\n[x] A) Oui\nB) Non\nREPONSE: B\nQ: Manquante\nA) Oui\nB) Non", "qcm");
+    expect(r.items).toHaveLength(0);
+    expect(r.drafts.map((d) => d.answer)).toEqual([-1, -1]);
+    expect(isValidStudyQuestion({ ...r.drafts[0], answer: 1 }, "qcm")).toBe(true);
+    expect(isValidStudyQuestion({ ...r.drafts[0], answer: 2 }, "qcm")).toBe(false);
+  });
   it("extracts QUESTION REPONSE EXPLICATION and Q R blocks together", () => {
     expect(parseStudyImport("QUESTION: Élasticité ?\nREPONSE: ΔQ / ΔP\nEXPLICATION: Variations relatives.\nQ: Capitale ?\nR: Paris", "flash").items).toEqual([
       { question: "Élasticité ?", response: "ΔQ / ΔP", explanation: "Variations relatives.", choices: [], answer: -1 },
