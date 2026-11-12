@@ -4,6 +4,7 @@ import { Siren, Share, Shuffle, ArrowLeft, ChevronDown, ChevronRight, BookOpen, 
 import { Page, Card, Btn, Textarea, Pill, Empty, share } from "@/components/flow/ui";
 import { useFlow, todayKey, similarity, type Card as FCard, type Lesson, type Qcm } from "@/lib/store";
 import { AddStudyContent } from "@/components/flow/AddStudyContent";
+import { Quiz } from "@/components/flow/Quiz";
 import { SubjectBadge } from "@/components/flow/StudyInsights";
 import { DictationEditor } from "@/components/flow/DictationEditor";
 import { daysUntil, nearestExams, recentLessons, relativeDay } from "@/lib/insights";
@@ -57,7 +58,7 @@ function Study() {
     <Page title="Révisions" subtitle="Study Hub" action={<div className="flex gap-2"><Btn aria-label="Ajouter une leçon" onClick={() => { setMode("add"); setLessonId(""); }}><Plus className="size-4" /></Btn><Btn variant="danger" onClick={() => { setMode("panic"); setLessonId(""); }}><Siren className="size-4" />J-1</Btn></div>}>
       {mode !== "add" && <><StudyDashboard onPick={setLessonId} />
       <div role="tablist" aria-label="Formats de révision" className="flex gap-2 overflow-x-auto px-1 py-3 no-scrollbar">{MODES.map((m) => <Btn role="tab" aria-selected={mode === m.v} key={m.v} variant="ghost" className={cn("satin-control h-10 shrink-0 text-xs", { fiche: "tint-fiche", flash: "tint-flash", qcm: "tint-qcm", cloze: "tint-cloze", feynman: "tint-feynman", add: "tint-muted", panic: "tint-danger" }[m.v], mode === m.v && "themed-selected ring-1 ring-current")} onClick={() => { setMode(m.v); setLessonId(""); }}>{m.l}</Btn>)}</div></>}
-      {mode === "panic" ? <Panic /> : mode === "add" ? <AddStudyContent onCancel={() => setMode("fiche")} onDone={(_sub, id, format) => { setLessonId(id); setMode(format); }} />
+      {mode === "panic" ? <Panic onExit={() => { setMode("qcm"); setLessonId(""); }} /> : mode === "add" ? <AddStudyContent onCancel={() => setMode("fiche")} onDone={(_sub, id, format) => { setLessonId(id); setMode(format); }} />
         : !lesson ? <SubjectBrowser mode={mode} onPick={setLessonId} />
         : (
           <>
@@ -68,7 +69,7 @@ function Study() {
             </div>
             {mode === "fiche" ? <Card className="border-fiche/20" title={lesson.title} right={<button onClick={() => share(lesson.title, lesson.content)} aria-label="Partager"><Share className="size-4" /></button>}><p className="whitespace-pre-wrap text-sm leading-relaxed">{lesson.content}</p></Card>
             : mode === "flash" ? <Flash key={lesson.id} cards={s.cards.filter((c) => c.lessonId === lesson.id)} onReview={markReview} />
-            : mode === "qcm" ? <Quiz key={lesson.id} qs={s.qcms.filter((q) => q.lessonId === lesson.id)} onReview={markReview} onScore={setScore} />
+            : mode === "qcm" ? <Quiz key={lesson.id} qs={s.qcms.filter((q) => q.lessonId === lesson.id)} onReview={markReview} onScore={setScore} onExit={() => setLessonId("")} />
             : mode === "cloze" ? <Cloze key={lesson.id} text={lesson.cloze ?? lesson.content} onPct={setClozePct} />
             : <Feynman key={lesson.id} text={lesson.feynman ?? lesson.content} />}
           </>
@@ -204,37 +205,6 @@ function Flash({ cards, onReview }: { cards: FCard[]; onReview?: () => void }) {
   );
 }
 
-function Quiz({ qs, onReview, onScore }: { qs: Qcm[]; onReview?: () => void; onScore?: (score: number, total: number) => void }) {
-  const set = useFlow((s) => s.set);
-  const [list] = useState(() => shuffle(qs).map((q) => ({ ...q, order: shuffle(q.choices.map((_, k) => k)) })));
-  const [i, setI] = useState(0);
-  const [pick, setPick] = useState<number | null>(null);
-  const [correct, setCorrect] = useState(0);
-  if (!list.length) return <Empty>Aucun QCM.</Empty>;
-  const q = list[i % list.length];
-  const answer = (k: number) => {
-    setPick(k);
-    onReview?.();
-    const ok = k === q.answer;
-    const next = correct + (ok ? 1 : 0);
-    setCorrect(next);
-    onScore?.(next, list.length);
-    set((s) => ({ qcms: s.qcms.map((x) => x.id === q.id ? { ...x, failedAt: ok ? undefined : Date.now() } : x) }));
-  };
-  return (
-    <Card className="border-qcm/20" title={`Question ${(i % list.length) + 1}/${list.length}`} right={<Pill tone="qcm">{correct} bonne{correct > 1 ? "s" : ""}</Pill>}>
-      <p className="mb-4 font-semibold">{q.q}</p>
-      <div className="space-y-2">
-        {q.order.map((k) => (
-          <button key={k} disabled={pick !== null} onClick={() => answer(k)} className={cn("w-full rounded-md border p-3 text-left text-sm font-medium", pick === null ? "bg-muted" : k === q.answer ? "tint-success" : k === pick ? "tint-danger" : "bg-muted opacity-50")}>{q.choices[k]}</button>
-        ))}
-      </div>
-      {pick !== null && <><p className="mt-4 rounded-md bg-muted p-3 text-sm">{pick === q.answer ? "✅ Correct. " : "❌ Incorrect — ajouté au suivi d'erreurs. "}{q.explain}</p>
-        <Btn className="mt-3 w-full" onClick={() => { setPick(null); setI(i + 1); }}>Suivante</Btn></>}
-    </Card>
-  );
-}
-
 function Cloze({ text, onPct }: { text: string; onPct?: (pct: number) => void }) {
   const [pct, setPct] = useState(30);
   const [seed, setSeed] = useState(0);
@@ -277,7 +247,7 @@ function Feynman({ text }: { text: string }) {
   );
 }
 
-function Panic() {
+function Panic({ onExit }: { onExit: () => void }) {
   const s = useFlow();
   const week = Date.now() - 7 * 864e5;
   const weak = s.cards.filter((c) => (c.lastRating ?? 5) <= 2 && (c.ratedAt ?? 0) > week);
@@ -286,7 +256,7 @@ function Panic() {
     <div className="space-y-4">
       <Card title="Crash Course J-1"><p className="text-sm text-muted-foreground">{weak.length} cartes faibles · {failed.length} QCM ratés (7 derniers jours)</p></Card>
       {weak.length > 0 && <Flash cards={weak} />}
-      {failed.length > 0 && <Quiz qs={failed} />}
+      {failed.length > 0 && <Quiz qs={failed} onExit={onExit} />}
       {!weak.length && !failed.length && <Empty>Rien à rattraper. Bravo !</Empty>}
     </div>
   );
