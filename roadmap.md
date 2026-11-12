@@ -1,5 +1,5 @@
 # Flow refinements
-- [ ] QCM : bilan détaillé final, mélange sans répétition et retour aux leçons ; tests et parcours complet.
+- [x] QCM : bilan détaillé final, mélange sans répétition et retour aux leçons ; 5 tests et parcours mobile complet avec score conservé après rechargement vérifiés.
 - [x] Refonte ajout de leçons : format en premier, collage structuré, analyse multiformat, aperçu modifiable, enregistrement et révision directe ; tests et parcours cinq formats, conservation après rechargement et affichage mobile vérifiés.
 - [x] Finitions studio : ombres multicouches, reflets d’arête et au survol, contours nuancés, boutons/pastilles satinés, navigation et mini-lecteur dépolis, accents thématiques sélectionnés.
 - [x] Rich OLED/glass tokens and semantic format/subject colors.
